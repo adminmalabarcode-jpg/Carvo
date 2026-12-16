@@ -50,7 +50,7 @@ export default async function CategoryPage(props: PageProps<"/c/[slug]">) {
             <Link
               href={q({ fit: fitOnly ? "0" : "" })}
               aria-pressed={fitOnly}
-              className={`tap flex h-9 flex-none items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${fitOnly ? "bg-gold text-ink" : "border border-line bg-surface"}`}
+              className={`tap flex h-9 flex-none items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${fitOnly ? "bg-gold text-on-gold" : "border border-line bg-surface"}`}
             >
               {fitOnly && <IconCheck color="#0B0B0D" />} Fits my car
             </Link>

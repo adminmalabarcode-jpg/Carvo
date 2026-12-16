@@ -43,7 +43,7 @@ export const IconFilter = ({ size = 16, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
 );
 
-export function CategoryIcon({ icon, size = 26, color = "#F3EFE6" }: { icon: Category["icon"]; size?: number; color?: string }) {
+export function CategoryIcon({ icon, size = 26, color = "var(--c-fg)" }: { icon: Category["icon"]; size?: number; color?: string }) {
   const s = { ...base(size), stroke: color, strokeWidth: 1.7, strokeLinecap: "round" as const };
   switch (icon) {
     case "interior":

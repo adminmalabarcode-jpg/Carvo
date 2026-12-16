@@ -28,8 +28,8 @@ export function AddToCart({ productId, price, installAed, inStock }: { productId
       <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-line bg-surface safe-bottom fill-below px-5 pt-3">
         {added ? (
           <>
-            <span className="page flex-1 text-sm font-semibold text-emerald-400">✓ Added to cart</span>
-            <Link href="/cart" className="tap page flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ink">
+            <span className="page flex-1 text-sm font-semibold text-ok">✓ Added to cart</span>
+            <Link href="/cart" className="tap page flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ground">
               Go to cart
             </Link>
           </>
@@ -46,7 +46,7 @@ export function AddToCart({ productId, price, installAed, inStock }: { productId
                 add(productId, qty, install);
                 setAdded(true);
               }}
-              className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-ink disabled:opacity-40"
+              className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-on-gold disabled:opacity-40"
             >
               {inStock ? `Add to cart · ${formatAed(total)}` : "Out of stock"}
             </button>

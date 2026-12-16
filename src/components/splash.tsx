@@ -40,7 +40,7 @@ export function Splash() {
     <div
       aria-hidden="true"
       onClick={() => setPhase("done")}
-      className={`intro fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-ink transition-[opacity,transform] duration-400 ${
+      className={`intro fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-ground transition-[opacity,transform] duration-400 ${
         phase === "leaving" ? "scale-105 opacity-0" : "opacity-100"
       }`}
     >
@@ -48,18 +48,18 @@ export function Splash() {
       <div className="intro-glow absolute left-1/2 top-[38%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl" />
       <div className="intro-city absolute bottom-[34%] left-0 flex w-max items-end gap-1.5 opacity-60">
         {[46, 78, 58, 104, 40, 88, 64, 120, 52, 72, 96, 44, 66, 84, 46, 78, 58, 104, 40, 88, 64, 120, 52, 72].map((h, i) => (
-          <span key={i} className="flex-none rounded-t-[3px] bg-[#17181c]" style={{ width: 22 + ((i * 7) % 18), height: h }} />
+          <span key={i} className="flex-none rounded-t-[3px] bg-surface-2" style={{ width: 22 + ((i * 7) % 18), height: h }} />
         ))}
       </div>
-      <div className="absolute inset-x-0 bottom-0 top-[66%] bg-[#0f1013]" />
+      <div className="absolute inset-x-0 bottom-0 top-[66%] bg-surface" />
 
       {/* logo */}
       <div className="intro-logo relative z-10 flex flex-col items-center gap-3">
         <LogoMark size={84} />
-        <div className="font-display text-[34px] font-bold tracking-tight text-white">
+        <div className="font-display text-[34px] font-bold tracking-tight text-fg">
           Souq <span className="text-gold-grad">Auto</span>
         </div>
-        <div className="intro-tag text-sm text-[#9c988e]">Car accessories that fit</div>
+        <div className="intro-tag text-sm text-muted">Car accessories that fit</div>
       </div>
 
       {/* road + car */}

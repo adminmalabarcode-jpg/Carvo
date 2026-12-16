@@ -8,14 +8,14 @@ export function FitBadge({ product, vehicleId }: { product: Product; vehicleId?:
   const s = fitStatus(product, vehicleId);
   if (s === "verified")
     return (
-      <span className="glass inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+      <span className="glass inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[10px] font-semibold text-ok">
         <IconCheck size={11} /> Verified fit
       </span>
     );
   if (s === "universal")
     return <span className="glass self-start rounded-full px-2 py-0.5 text-[10px] font-semibold text-fg/80">Universal fit</span>;
   if (s === "no-fit")
-    return <span className="glass self-start rounded-full px-2 py-0.5 text-[10px] font-semibold text-red-300">Doesn&apos;t fit your car</span>;
+    return <span className="glass self-start rounded-full px-2 py-0.5 text-[10px] font-semibold text-bad">Doesn&apos;t fit your car</span>;
   return <span className="glass self-start rounded-full px-2 py-0.5 text-[10px] font-semibold text-gold-text">Check fit</span>;
 }
 
@@ -37,7 +37,7 @@ export function ProductCard({ product, seller, vehicleId }: { product: Product; 
         <ProductImage product={product} className="aspect-square" width={500} />
         <div className="absolute left-2.5 top-2.5"><FitBadge product={product} vehicleId={vehicleId} /></div>
         {product.compareAtAed && (
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-ink">
+          <span className="absolute right-2.5 top-2.5 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-on-gold">
             −{Math.round((1 - product.priceAed / product.compareAtAed) * 100)}%
           </span>
         )}

@@ -11,11 +11,11 @@ export function CartButton({ dark = true }: { dark?: boolean }) {
     <Link
       href="/cart"
       aria-label={`Cart, ${count} items`}
-      className={`tap relative flex h-11 w-11 items-center justify-center rounded-full ${dark ? "bg-gold text-ink" : "border border-line bg-surface"}`}
+      className={`tap relative flex h-11 w-11 items-center justify-center rounded-full ${dark ? "bg-gold text-on-gold" : "border border-line bg-surface"}`}
     >
       <IconCart />
       {count > 0 && (
-        <span key={count} className="page absolute -right-1 -top-1 rounded-[10px] bg-gold px-1.5 text-[11px] font-bold text-ink">
+        <span key={count} className="page absolute -right-1 -top-1 rounded-[10px] bg-gold px-1.5 text-[11px] font-bold text-on-gold">
           {count}
         </span>
       )}
@@ -28,7 +28,7 @@ export function BackLink({ href, label = "Back", dark = false }: { href: string;
     <Link
       href={href}
       aria-label={label}
-      className={`tap flex h-11 w-11 flex-none items-center justify-center rounded-full border ${dark ? "glass border-white/10 text-white" : "border-line bg-surface text-fg"}`}
+      className={`tap flex h-11 w-11 flex-none items-center justify-center rounded-full border ${dark ? "glass text-fg" : "border-line bg-surface text-fg"}`}
     >
       <IconBack />
     </Link>
@@ -50,7 +50,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="safe-bottom fill-below fixed bottom-0 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-5 border-t border-white/10 bg-[#0d0e10]/90 pt-1.5 backdrop-blur-xl"
+      className="safe-bottom fill-below fixed bottom-0 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-5 border-t border-line bg-[var(--c-bar)] pt-1.5 backdrop-blur-xl"
     >
       {NAV.map(({ href, label, Icon, match }) => {
         const active = match.some((m) => (m.endsWith("/") ? path.startsWith(m) : path === m));
@@ -62,11 +62,11 @@ export function BottomNav() {
             className={`tap relative flex flex-col items-center gap-0.5 py-1 text-[11px] ${active ? "font-semibold text-gold-text" : "text-muted"}`}
           >
             <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300 ${active ? "bg-gold-soft" : ""}`}>
-              <Icon size={22} color={active ? "#E5C886" : "#9C988E"} />
+              <Icon size={22} color={active ? "var(--c-gold-text)" : "var(--c-muted)"} />
             </span>
             {label}
             {href === "/cart" && count > 0 && (
-              <span key={count} className="page absolute right-[calc(50%-22px)] top-0 min-w-[18px] rounded-full bg-gold px-1 text-center text-[10px] font-bold leading-[18px] text-ink">
+              <span key={count} className="page absolute right-[calc(50%-22px)] top-0 min-w-[18px] rounded-full bg-gold px-1 text-center text-[10px] font-bold leading-[18px] text-on-gold">
                 {count}
               </span>
             )}

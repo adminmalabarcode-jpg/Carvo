@@ -21,7 +21,7 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
       <div className="relative">
         <ProductImage product={product} className="h-[380px]" width={1000} />
         <div className="absolute left-4 top-4"><BackLink href={`/c/${product.categorySlug}`} dark /></div>
-        <button aria-label="Save to wishlist" className="glass tap absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/10">
+        <button aria-label="Save to wishlist" className="glass tap absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border">
           <IconHeart />
         </button>
       </div>
@@ -38,11 +38,11 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
         </div>
 
         {fit === "verified" && label && (
-          <div className="flex items-center gap-2.5 rounded-[14px] border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3">
-            <IconCheckCircle color="#047857" />
+          <div className="flex items-center gap-2.5 rounded-[14px] border border-ok/30 bg-ok/10 px-3.5 py-3">
+            <IconCheckCircle color="var(--c-ok)" />
             <div className="flex flex-col">
-              <span className="text-sm font-semibold text-emerald-300">Fits your {label.makeModel} {label.year}</span>
-              <span className="text-xs text-emerald-400">Fitment verified by seller</span>
+              <span className="text-sm font-semibold text-ok">Fits your {label.makeModel} {label.year}</span>
+              <span className="text-xs text-ok">Fitment verified by seller</span>
             </div>
           </div>
         )}
@@ -50,7 +50,7 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
           <div className="rounded-[14px] border border-line bg-surface px-3.5 py-3 text-sm"><b>Universal fit</b> — works with most cars.</div>
         )}
         {fit === "no-fit" && label && (
-          <div className="rounded-[14px] border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-300">
+          <div className="rounded-[14px] border border-bad/30 bg-bad/10 px-3.5 py-3 text-sm text-bad">
             <b>Not listed for your {label.makeModel} {label.year}.</b> Ask the seller before ordering.
           </div>
         )}
@@ -61,7 +61,7 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
         {seller && (
           <div className="flex flex-col rounded-[14px] border border-line bg-surface">
             <div className="flex items-center gap-2.5 border-b border-line px-3.5 py-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-ink text-[13px] font-bold text-gold">{seller.initials}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-ink text-[13px] font-bold text-gold-text">{seller.initials}</span>
               <div className="flex flex-col">
                 <span className="text-sm font-semibold">{seller.name}</span>
                 <span className="text-xs text-muted">{seller.emirate} · ★ {seller.rating} seller</span>
@@ -78,7 +78,7 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
           </div>
         )}
 
-        <p className="text-sm leading-relaxed text-[#374151]">{product.description}</p>
+        <p className="text-sm leading-relaxed text-fg/80">{product.description}</p>
       </div>
 
       <AddToCart productId={product.id} price={product.priceAed} installAed={product.installAed} inStock={product.stock > 0} />

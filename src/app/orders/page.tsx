@@ -13,7 +13,7 @@ export default async function OrdersPage() {
       {orders === null ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-8 text-center">
           <span className="font-semibold">Log in to see your orders</span>
-          <Link href="/login?next=/orders" className="tap rounded-xl bg-fg px-5 py-3 text-sm font-bold text-ink">Log in</Link>
+          <Link href="/login?next=/orders" className="tap rounded-xl bg-fg px-5 py-3 text-sm font-bold text-ground">Log in</Link>
         </div>
       ) : orders.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-8 text-center">

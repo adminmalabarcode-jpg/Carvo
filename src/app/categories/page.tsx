@@ -13,7 +13,7 @@ export default async function CategoriesPage() {
       <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-text">Browse</span>
       <h1 className="mb-4 font-display text-[28px] font-semibold">Categories</h1>
       <form action="/search" className="mb-5 flex h-[52px] items-center gap-2.5 rounded-full border border-line bg-surface px-4">
-        <IconSearch color="#9C988E" />
+        <IconSearch color="var(--c-muted)" />
         <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
       </form>
       <div className="stagger grid grid-cols-2 gap-3">
@@ -23,7 +23,7 @@ export default async function CategoriesPage() {
             <Link
               key={c.slug}
               href={`/c/${c.slug}`}
-              className={`tap relative overflow-hidden rounded-[28px] border border-line ${i === 0 ? "col-span-2 h-[180px]" : "h-[200px]"}`}
+              className={`scheme-dark tap relative overflow-hidden rounded-[28px] border border-line bg-surface text-fg ${i === 0 ? "col-span-2 h-[180px]" : "h-[200px]"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo(CATEGORY_PHOTO[c.slug] ?? "heroStudio", i === 0 ? 900 : 500)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

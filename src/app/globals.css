@@ -1,31 +1,85 @@
 @import "tailwindcss";
 
-@theme {
-  /* dark luxury */
-  --color-ground: #0a0a0c;      /* page */
-  --color-ink: #070708;         /* deepest: hero sections, splash */
-  --color-ink-2: #1b1c21;
-  --color-surface: #141518;     /* cards */
-  --color-surface-2: #1b1c21;   /* raised / inputs */
-  --color-line: #26272d;
-  --color-fg: #f3efe6;          /* warm white text */
-  --color-muted: #9c988e;
-  --color-gold: #d6b36a;
-  --color-gold-soft: #241f15;
-  --color-gold-text: #e5c886;
-  --color-amber: #d6b36a;
-  --color-amber-soft: #241f15;
+@theme inline {
+  --color-ground: var(--c-ground);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-gold: var(--c-gold);
+  --color-gold-soft: var(--c-gold-soft);
+  --color-gold-text: var(--c-gold-text);
+  --color-ok: var(--c-ok);
+  --color-bad: var(--c-bad);
+  --color-on-gold: #0b0b0d;
+  --color-amber: var(--c-gold);
+  --color-amber-soft: var(--c-gold-soft);
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-display: "Sora", "Manrope", sans-serif;
 }
 
+/* Themes. Dark is the default; the saved choice ("light" / "dark") is put on <html data-theme> before the page paints
+   (see components/theme.tsx). With no saved choice the phone's own setting decides. */
+:root, [data-theme="dark"], .scheme-dark {
+  --c-ground: #0a0a0c; --c-ink: #070708; --c-ink-2: #1b1c21;
+  --c-surface: #141518; --c-surface-2: #1b1c21; --c-line: #26272d;
+  --c-fg: #f3efe6; --c-muted: #9c988e;
+  --c-gold: #d6b36a; --c-gold-soft: #241f15; --c-gold-text: #e5c886;
+  --c-ok: #6ee7b7; --c-bad: #fca5a5;
+  --c-glass: rgba(20, 21, 24, 0.62); --c-glass-line: rgba(255, 255, 255, 0.1);
+  --c-bar: rgba(13, 14, 16, 0.9); --c-shadow: rgba(0, 0, 0, 0.8);
+  --c-strip: #070708; --c-grad-a: #f1dca6; --c-grad-b: #c99b4a;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+  --c-ground: #f6f3ec; --c-ink: #ece7dc; --c-ink-2: #e4ded1;
+  --c-surface: #ffffff; --c-surface-2: #f1ede4; --c-line: #e2dbcc;
+  --c-fg: #1a1814; --c-muted: #6b665c;
+  --c-gold: #c9a24f; --c-gold-soft: #f4ead3; --c-gold-text: #8a6620;
+  --c-ok: #047857; --c-bad: #b91c1c;
+  --c-glass: rgba(255, 255, 255, 0.72); --c-glass-line: rgba(26, 24, 20, 0.1);
+  --c-bar: rgba(255, 255, 255, 0.92); --c-shadow: rgba(60, 45, 15, 0.18);
+  /* iPhone shows white status-bar text over the app, so the strip under it stays dark */
+  --c-strip: #1a1814; --c-grad-a: #b58a33; --c-grad-b: #7d5a17;
+  color-scheme: light;
+  }
+}
+[data-theme="light"] {
+  --c-ground: #f6f3ec; --c-ink: #ece7dc; --c-ink-2: #e4ded1;
+  --c-surface: #ffffff; --c-surface-2: #f1ede4; --c-line: #e2dbcc;
+  --c-fg: #1a1814; --c-muted: #6b665c;
+  --c-gold: #c9a24f; --c-gold-soft: #f4ead3; --c-gold-text: #8a6620;
+  --c-ok: #047857; --c-bad: #b91c1c;
+  --c-glass: rgba(255, 255, 255, 0.72); --c-glass-line: rgba(26, 24, 20, 0.1);
+  --c-bar: rgba(255, 255, 255, 0.92); --c-shadow: rgba(60, 45, 15, 0.18);
+  /* iPhone shows white status-bar text over the app, so the strip under it stays dark */
+  --c-strip: #1a1814; --c-grad-a: #b58a33; --c-grad-b: #7d5a17;
+  color-scheme: light;
+}
+/* parts that sit on photos stay dark in both themes */
+.scheme-dark {
+  --c-ground: #0a0a0c; --c-ink: #070708; --c-ink-2: #1b1c21;
+  --c-surface: #141518; --c-surface-2: #1b1c21; --c-line: #26272d;
+  --c-fg: #f3efe6; --c-muted: #9c988e;
+  --c-gold: #d6b36a; --c-gold-soft: #241f15; --c-gold-text: #e5c886;
+  --c-ok: #6ee7b7; --c-bad: #fca5a5;
+  --c-glass: rgba(20, 21, 24, 0.62); --c-glass-line: rgba(255, 255, 255, 0.1);
+  --c-bar: rgba(13, 14, 16, 0.9); --c-shadow: rgba(0, 0, 0, 0.8);
+  --c-strip: #070708; --c-grad-a: #f1dca6; --c-grad-b: #c99b4a;
+  color-scheme: dark;
+}
+
 html,
 body {
-  background: #0a0a0c;
-  color: #f3efe6;
-  color-scheme: dark;
+  background: var(--c-ground);
+  color: var(--c-fg);
   -webkit-tap-highlight-color: transparent;
 }
+body { transition: background-color 0.25s ease, color 0.25s ease; }
 
 /* ---------- motion ---------- */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -43,7 +97,7 @@ body {
 
 .wheel { transform-box: fill-box; transform-origin: center; animation: spin 0.7s linear infinite; }
 .bob { animation: bob 0.45s ease-in-out infinite; }
-.road { background: repeating-linear-gradient(90deg, #d6b36a 0 28px, transparent 28px 80px); animation: road 0.45s linear infinite; }
+.road { background: repeating-linear-gradient(90deg, var(--c-gold) 0 28px, transparent 28px 80px); animation: road 0.45s linear infinite; }
 .drive-in { animation: drivein 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .cruise { animation: cruise 5s ease-in-out infinite alternate; }
 .draw { stroke-dasharray: 620; stroke-dashoffset: 620; animation: draw 1.6s ease-out forwards; }
@@ -102,11 +156,13 @@ html, body { overscroll-behavior-y: none; }
 .fill-below::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: inherit; }
 .safe-top-strip { height: env(safe-area-inset-top); }
 /* dark screens (welcome, login, tracking header) colour the whole window, including under the home indicator */
-html:has(main.bg-ink), html:has(main.bg-ink) body { background: #070708; }
+html:has(main.bg-ink), html:has(main.bg-ink) body { background: var(--c-ink); }
+html:has(main.scheme-dark), html:has(main.scheme-dark) body { background: #070708; }
+.safe-top-strip { background: var(--c-strip); }
 /* gold buttons and badges get a soft metallic sheen */
 .bg-gold { background-image: linear-gradient(135deg, #ecd398 0%, #d6b36a 45%, #b98d3f 100%); }
-.text-gold-grad { background: linear-gradient(135deg, #f1dca6, #c99b4a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.glass { background: rgba(20, 21, 24, 0.62); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+.text-gold-grad { background: linear-gradient(135deg, var(--c-grad-a), var(--c-grad-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.glass { background: var(--c-glass); border-color: var(--c-glass-line); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
 nav, button { -webkit-user-select: none; user-select: none; }
 /* 16px inputs stop iOS Safari from zooming in on focus */
 input, select, textarea { font-size: 16px !important; }

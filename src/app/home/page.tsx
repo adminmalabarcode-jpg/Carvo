@@ -21,7 +21,7 @@ export default async function Home() {
   return (
     <main className="page pb-28">
       {/* ---------- hero */}
-      <section className="relative h-[430px] overflow-hidden">
+      <section className="scheme-dark relative h-[430px] overflow-hidden bg-ground text-fg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo("heroDesert", 1200)} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-ground" />
@@ -35,7 +35,7 @@ export default async function Home() {
               </div>
             </div>
             <div className="flex gap-2">
-              <button aria-label="Notifications" className="glass tap flex h-11 w-11 items-center justify-center rounded-full border border-white/10">
+              <button aria-label="Notifications" className="glass tap flex h-11 w-11 items-center justify-center rounded-full border">
                 <IconBell />
               </button>
               <CartButton />
@@ -51,8 +51,8 @@ export default async function Home() {
                 <>Accessories that <span className="text-gold-grad">fit your car</span></>
               )}
             </h1>
-            <form action="/search" className="glass flex h-[52px] items-center gap-2.5 rounded-full border border-white/10 px-4">
-              <IconSearch color="#C9C4B8" />
+            <form action="/search" className="glass flex h-[52px] items-center gap-2.5 rounded-full border px-4">
+              <IconSearch color="var(--c-muted)" />
               <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg/50" />
             </form>
           </div>
@@ -61,17 +61,17 @@ export default async function Home() {
 
       <div className="relative -mt-16 flex flex-col gap-7 px-5">
         {/* ---------- garage */}
-        <section className="glass flex flex-col gap-1 overflow-hidden rounded-[28px] border border-white/10 px-5 pb-4 pt-4 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)]">
+        <section className="glass flex flex-col gap-1 overflow-hidden rounded-[28px] border px-5 pb-4 pt-4 shadow-[0_20px_60px_-20px_var(--c-shadow)]">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">My garage</span>
-            <Link href="/vehicle" className="tap rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold">
+            <Link href="/vehicle" className="tap rounded-full border border-[var(--c-glass-line)] px-3.5 py-1.5 text-xs font-semibold">
               {vehicle ? "Change" : "Add car"}
             </Link>
           </div>
           <div className="relative -mx-5 h-[76px]">
             <Road className="absolute inset-x-0 bottom-1 opacity-50" />
             <div className="drive-in absolute bottom-1.5 left-1/2 -ml-[85px]">
-              <Car width={170} label={label ? label.makeModel : "Add your car"} body={vehicle ? "#D6B36A" : "#4a4b52"} />
+              <Car width={170} label={label ? label.makeModel : "Add your car"} body={vehicle ? "#D6B36A" : "var(--c-muted)"} />
             </div>
           </div>
           {label ? (
@@ -80,8 +80,8 @@ export default async function Home() {
                 <span className="font-display text-xl font-semibold leading-tight">{label.makeModel}</span>
                 <span className="truncate text-xs text-muted">{label.year} · {label.variant}</span>
               </div>
-              <span className="flex flex-none items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="flex flex-none items-center gap-1.5 rounded-full border border-ok/30 bg-ok/10 px-2.5 py-1 text-[11px] font-semibold text-ok">
+                <span className="h-1.5 w-1.5 rounded-full bg-ok" />
                 {verified.length} verified fits
               </span>
             </div>
@@ -98,7 +98,7 @@ export default async function Home() {
           </div>
           <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
             {categories.map((c) => (
-              <Link key={c.slug} href={`/c/${c.slug}`} className="tap relative h-[150px] w-[118px] flex-none overflow-hidden rounded-3xl border border-line">
+              <Link key={c.slug} href={`/c/${c.slug}`} className="scheme-dark tap relative h-[150px] w-[118px] flex-none overflow-hidden rounded-3xl border border-line bg-surface text-fg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo(CATEGORY_PHOTO[c.slug] ?? "heroStudio", 300)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
@@ -109,7 +109,7 @@ export default async function Home() {
         </section>
 
         {/* ---------- install banner */}
-        <Link href="/c/electronics" className="tap relative flex h-[150px] overflow-hidden rounded-[28px] border border-line">
+        <Link href="/c/electronics" className="scheme-dark tap relative flex h-[150px] overflow-hidden rounded-[28px] border border-line bg-surface text-fg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo("polishing", 900)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent" />
@@ -141,7 +141,7 @@ export default async function Home() {
           <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
             {sellers.map((s) => (
               <div key={s.id} className="flex w-[150px] flex-none flex-col gap-2 rounded-3xl border border-line bg-surface p-3.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold font-display text-sm font-bold text-ink">{s.initials}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold font-display text-sm font-bold text-on-gold">{s.initials}</span>
                 <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{s.name}</span>
                 <span className="text-[11px] text-muted">{s.emirate} · ★ {s.rating}</span>
               </div>

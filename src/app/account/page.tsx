@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/ui";
 import { describeVehicle, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
 import { currentUser } from "@/lib/supabase/server";
 import { LogoutButton } from "./logout-button";
+import { ThemePicker } from "@/components/theme";
 
 export const metadata = { title: "Account — Souq Auto" };
 
@@ -29,15 +30,15 @@ export default async function AccountPage() {
       <h1 className="mb-4 font-display text-2xl font-semibold">Account</h1>
       <div className="stagger flex flex-col gap-3">
         {user ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-4 text-white">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-2"><IconUser color="#D6B36A" /></span>
+          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-4 text-fg">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-2"><IconUser color="var(--c-gold-text)" /></span>
             <div className="flex flex-col">
-              <span className="text-xs text-[#9c988e]">Logged in as</span>
+              <span className="text-xs text-muted">Logged in as</span>
               <span className="font-semibold">{prettyPhone(user.phone)}</span>
             </div>
           </div>
         ) : (
-          <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-full bg-fg text-sm font-semibold text-ink">
+          <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-full bg-fg text-sm font-semibold text-ground">
             Log in with mobile number
           </Link>
         )}
@@ -49,6 +50,13 @@ export default async function AccountPage() {
             </Link>
           ))}
         </div>
+        <section className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-4">
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold">Appearance</span>
+            <span className="text-xs text-muted">Auto follows your phone&apos;s light or dark setting</span>
+          </div>
+          <ThemePicker />
+        </section>
         {user && <LogoutButton />}
       </div>
       <BottomNav />

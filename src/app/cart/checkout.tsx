@@ -192,7 +192,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
           {payment !== "cod" && (
             <p className="rounded-xl bg-gold-soft px-3 py-2.5 text-xs text-gold-text">Online payment is being set up — your order is saved and the seller will confirm payment with you.</p>
           )}
-          {error && <p role="alert" className="rounded-xl bg-red-500/10 px-3 py-2.5 text-sm text-red-300">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2.5 text-sm text-bad">{error}</p>}
         </div>
       )}
 
@@ -203,11 +203,11 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
             <span className="text-xl font-bold">{formatAed(total)}</span>
           </div>
           {loggedIn ? (
-            <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-ink disabled:opacity-60">
+            <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-on-gold disabled:opacity-60">
               {placing ? "Placing…" : "Place order"}
             </button>
           ) : (
-            <Link href="/login?next=/cart" className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ink">
+            <Link href="/login?next=/cart" className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ground">
               Log in to place order
             </Link>
           )}

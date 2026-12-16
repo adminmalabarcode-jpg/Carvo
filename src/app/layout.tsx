@@ -3,6 +3,8 @@ import "./globals.css";
 import { CartProvider } from "@/components/cart";
 import { Splash } from "@/components/splash";
 import { BRAND } from "@/lib/brand";
+import { ThemeSync } from "@/components/theme";
+import { themeScript, THEME_COLORS } from "@/lib/theme";
 
 // iPhone launch screens (generated in public/splash), shown while the installed app opens.
 const SPLASH: [number, number, number][] = [
@@ -31,7 +33,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070708",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -39,8 +44,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -52,10 +58,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         <CartProvider>
           {/* dark strip behind the phone's status bar (time, battery) so page content never sits under it */}
-          <div aria-hidden="true" className="safe-top-strip fixed inset-x-0 top-0 z-40 bg-ink" />
-          <div className="safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_#1d1e22]">{children}</div>
+          <div aria-hidden="true" className="safe-top-strip fixed inset-x-0 top-0 z-40" />
+          <div className="safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_var(--c-line)]">{children}</div>
         </CartProvider>
         <Splash />
+        <ThemeSync />
       </body>
     </html>
   );

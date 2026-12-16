@@ -13,7 +13,7 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`tap h-11 flex-none rounded-xl px-4 text-sm ${on ? "border-2 border-gold bg-gold font-semibold text-ink" : "border border-line bg-surface"}`}
+      className={`tap h-11 flex-none rounded-xl px-4 text-sm ${on ? "border-2 border-gold bg-gold font-semibold text-on-gold" : "border border-line bg-surface"}`}
     >
       {children}
     </button>
@@ -72,13 +72,13 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
       </div>
 
       <div className="stagger flex flex-col gap-3.5 px-5 pt-3.5">
-        <div className="flex items-center gap-3.5 overflow-hidden rounded-[20px] border border-line bg-surface-2 px-[18px] py-3.5 text-white">
+        <div className="flex items-center gap-3.5 overflow-hidden rounded-[20px] border border-line bg-surface-2 px-[18px] py-3.5 text-fg">
           <div className="flex-none pt-1">
             {/* re-key so the drawing replays whenever the choice changes */}
             <CarDrawing key={`${modelId}-${year}`} width={150} label={label || "Your vehicle"} />
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs text-[#9c988e]">Your car</span>
+            <span className="text-xs text-muted">Your car</span>
             <span className="font-display text-[17px] font-semibold leading-tight">{label || "Pick make, model and year"}</span>
           </div>
         </div>
@@ -142,7 +142,7 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
           type="button"
           disabled={!vehicleId || saving}
           onClick={save}
-          className="tap flex h-[52px] w-full items-center justify-center rounded-full bg-gold text-[15px] font-bold text-ink disabled:opacity-40"
+          className="tap flex h-[52px] w-full items-center justify-center rounded-full bg-gold text-[15px] font-bold text-on-gold disabled:opacity-40"
         >
           {saving ? "Saving…" : "Save vehicle & start shopping"}
         </button>

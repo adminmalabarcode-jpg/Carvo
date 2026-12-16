@@ -16,7 +16,7 @@ export default async function OrderPage(props: PageProps<"/orders/[id]">) {
       <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col items-center justify-center gap-3 p-8 text-center">
         <span className="font-semibold">We couldn&apos;t find order {id}.</span>
         <span className="text-sm text-muted">Log in with the number you ordered from.</span>
-        <Link href={`/login?next=/orders/${id}`} className="tap rounded-xl bg-fg px-5 py-3 text-sm font-bold text-ink">Log in</Link>
+        <Link href={`/login?next=/orders/${id}`} className="tap rounded-xl bg-fg px-5 py-3 text-sm font-bold text-ground">Log in</Link>
       </main>
     );
 
@@ -30,18 +30,18 @@ export default async function OrderPage(props: PageProps<"/orders/[id]">) {
 
   return (
     <main className="page pb-10">
-      <section className="flex flex-col gap-4 bg-ink px-5 pb-5 pt-4 text-white">
+      <section className="flex flex-col gap-4 bg-ink px-5 pb-5 pt-4 text-fg">
         <div className="flex items-center gap-3">
           <BackLink href="/orders" label="Back to orders" dark />
           <div className="flex flex-col">
             <h1 className="font-display text-xl font-semibold">Order #{order.id}</h1>
-            <span className="text-xs text-[#9c988e]">
+            <span className="text-xs text-muted">
               {placed.toLocaleString("en-AE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dubai" })} · {shipments.length} shipment{shipments.length > 1 ? "s" : ""}
             </span>
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-semibold text-[#e5c886]">{SHIPMENT_STEPS[lead].label}</span>
+          <span className="text-[13px] font-semibold text-gold-text">{SHIPMENT_STEPS[lead].label}</span>
           <span className="font-display text-[26px] font-semibold">
             {allDone ? "Delivered" : delivery === "pickup" ? "Pick up from the shop" : delivery === "same-day" ? "Arriving today" : "Arriving tomorrow"}
           </span>
@@ -51,7 +51,7 @@ export default async function OrderPage(props: PageProps<"/orders/[id]">) {
           <div className="absolute bottom-2 left-0" style={{ transform: `translateX(${carX}px)` }}>
             <Car width={110} label="Your delivery" moving={!allDone} />
           </div>
-          <span aria-hidden="true" className="absolute bottom-0.5 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-gold text-ink">
+          <span aria-hidden="true" className="absolute bottom-0.5 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-gold text-on-gold">
             <IconHome size={16} />
           </span>
         </div>
@@ -65,14 +65,14 @@ export default async function OrderPage(props: PageProps<"/orders/[id]">) {
             <div key={s.id} className="flex flex-col gap-3.5 rounded-2xl border border-line bg-surface p-4">
               <span className="text-sm font-bold">Shipment {i + 1} · {sellers.find((x) => x.id === s.seller_id)?.name ?? "Seller"}</span>
               {stopped ? (
-                <span className="rounded-lg bg-red-500/10 px-3 py-2 text-sm font-semibold capitalize text-red-300">{s.status}</span>
+                <span className="rounded-lg bg-bad/10 px-3 py-2 text-sm font-semibold capitalize text-bad">{s.status}</span>
               ) : (
                 <ol className="flex flex-col">
                   {SHIPMENT_STEPS.map((st, k) => (
                     <li key={st.status} className="flex gap-3">
                       <div className="flex flex-col items-center">
-                        <span className={`h-3.5 w-3.5 rounded-full ${k < step ? "bg-emerald-700" : k === step ? "bg-gold ring-4 ring-gold-soft" : "border-2 border-line"}`} />
-                        {k < SHIPMENT_STEPS.length - 1 && <span className={`h-6 w-0.5 ${k < step ? "bg-emerald-700" : "bg-line"}`} />}
+                        <span className={`h-3.5 w-3.5 rounded-full ${k < step ? "bg-ok" : k === step ? "bg-gold ring-4 ring-gold-soft" : "border-2 border-line"}`} />
+                        {k < SHIPMENT_STEPS.length - 1 && <span className={`h-6 w-0.5 ${k < step ? "bg-ok" : "bg-line"}`} />}
                       </div>
                       <span className={`-mt-0.5 text-[13px] ${k <= step ? "font-semibold" : "text-muted"}`}>{st.label}</span>
                     </li>
