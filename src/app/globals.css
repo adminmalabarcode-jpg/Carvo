@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b1220;
+  --color-ink-2: #1e293b;
+  --color-line: #e5e7eb;
+  --color-ground: #f5f6f8;
+  --color-muted: #5b6472;
+  --color-amber: #f59e0b;
+  --color-amber-soft: #fef3c7;
+  --color-amber-text: #b45309;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+}
+
+html,
+body {
+  background: #f5f6f8;
+  color: #0b1220;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- motion ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob { 50% { transform: translateY(-1.5px); } }
+@keyframes road { to { background-position: -80px 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes drivein { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: none; } }
+@keyframes cruise { from { transform: translateX(0); } to { transform: translateX(var(--cruise, 190px)); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fadein { to { opacity: 1; } }
+@keyframes glow { 50% { opacity: 0.45; } }
+@keyframes city { to { transform: translateX(-50%); } }
+@keyframes pagein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.wheel { transform-box: fill-box; transform-origin: center; animation: spin 0.7s linear infinite; }
+.bob { animation: bob 0.45s ease-in-out infinite; }
+.road { background: repeating-linear-gradient(90deg, #f59e0b 0 28px, transparent 28px 80px); animation: road 0.45s linear infinite; }
+.drive-in { animation: drivein 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.cruise { animation: cruise 5s ease-in-out infinite alternate; }
+.draw { stroke-dasharray: 620; stroke-dashoffset: 620; animation: draw 1.6s ease-out forwards; }
+.fade-late { opacity: 0; animation: fadein 0.6s 1.5s forwards; }
+.glow { animation: glow 1.6s ease-in-out infinite; }
+.city { animation: city 14s linear infinite; }
+.page { animation: pagein 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+.stagger > * { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.stagger > *:nth-child(n + 6) { animation-delay: 0.3s; }
+
+.tap { transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+.tap:active { transform: scale(0.97); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .draw { stroke-dashoffset: 0; }
+  .fade-late { opacity: 1; }
+}
