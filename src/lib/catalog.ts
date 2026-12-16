@@ -8,10 +8,10 @@ export const VEHICLE_COOKIE = "souqauto_vehicle";
 type ProductRow = {
   id: string; seller_id: string; category_slug: string; subcategory: string; name: string; sku: string;
   description: string; price_aed: number; compare_at_aed: number | null; install_aed: number | null; stock: number;
-  universal_fit: boolean; rating: number; review_count: number; art: string | null;
+  universal_fit: boolean; rating: number; review_count: number; art: string | null; images: string[] | null;
 };
 const PRODUCT_COLS =
-  "id, seller_id, category_slug, subcategory, name, sku, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, rating, review_count, art";
+  "id, seller_id, category_slug, subcategory, name, sku, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, rating, review_count, art, images";
 
 function db() {
   return publicClient();
@@ -27,7 +27,7 @@ function fail(what: string, error: { message: string } | null): never {
  */
 function toProduct(r: ProductRow, fitsVehicle: Set<string>, hasVerified: Set<string>, vehicleId?: string | null): Product {
   return {
-    id: r.id, sellerId: r.seller_id, categorySlug: r.category_slug, subcategory: r.subcategory, art: r.art ?? undefined, name: r.name, sku: r.sku,
+    id: r.id, sellerId: r.seller_id, categorySlug: r.category_slug, subcategory: r.subcategory, art: r.art ?? undefined, image: r.images?.[0], name: r.name, sku: r.sku,
     description: r.description, priceAed: Number(r.price_aed), compareAtAed: r.compare_at_aed ?? undefined,
     installAed: r.install_aed ?? undefined, stock: r.stock, rating: Number(r.rating), reviews: r.review_count,
     fitment: r.universal_fit

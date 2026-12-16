@@ -30,6 +30,7 @@ export type Product = {
   categorySlug: string;
   subcategory: string;
   art?: string; // illustration key for the product picture
+  image?: string; // the seller's own photo, when uploaded
   name: string;
   sku: string;
   priceAed: number;

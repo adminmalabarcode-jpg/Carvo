@@ -40,7 +40,7 @@ export default function Welcome() {
           Continue as guest
         </Link>
         <p className="text-center text-[13px] text-muted">
-          Own a shop? <span className="font-bold text-gold-text">Sell on Souq Auto</span>
+          Own a shop? <Link href="/seller/join" className="font-bold text-gold-text">Sell on Souq Auto</Link>
         </p>
       </section>
     </main>

@@ -21,9 +21,22 @@ Without Supabase settings the app runs on the sample catalogue in `src/lib/sampl
 Supabase → Authentication → Sign In / Providers → **Phone**. Until a real SMS provider is connected,
 add test numbers there as `971XXXXXXXXX=555555` — those log in with code `555555` and no SMS is sent.
 
+## Light and dark mode
+
+Account → Appearance: **Auto** (follows the phone), **Light** or **Dark**. Colours are CSS variables in
+`src/app/globals.css` (`--c-*`); use the theme classes (`bg-surface`, `text-fg`, `text-muted`, `bg-gold`, `text-ok`,
+`text-bad`…) rather than fixed colours so new screens follow both themes. Parts that sit on photos use `scheme-dark`.
+
+## Seller panel
+
+`/seller` — dashboard, orders (accept → pack → courier → delivered; pickup: ready → collected), products
+(photos, price, stock, fitting price, which cars it fits), and shop details. New shops register at `/seller/join`
+and start as *in review* on the Starter plan. Products a seller adds go to *in review* until the marketplace approves
+them. The test number is the owner of **Al Noor Car Accessories** with demo orders.
+
 ## Roadmap (phase 1)
 
 1. Customer app ✅ — installable, splash screen, tab bar
 2. Login with mobile OTP ✅, orders saved to the database (`place_order`) ✅
-3. Seller panel: products, stock, orders, payouts
+3. Seller panel ✅ — dashboard, orders, products with photos and fitment, shop details; payouts later
 4. Super admin: sellers, plans & billing, fitment review

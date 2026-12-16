@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { IconUser } from "@/components/icons";
 import { BottomNav } from "@/components/ui";
 import { describeVehicle, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
-import { currentUser } from "@/lib/supabase/server";
+import { myShops } from "@/lib/seller";
 import { LogoutButton } from "./logout-button";
 import { ThemePicker } from "@/components/theme";
 
@@ -17,7 +17,9 @@ function prettyPhone(p?: string) {
 
 export default async function AccountPage() {
   const jar = await cookies();
-  const [vehicle, user] = await Promise.all([getVehicle(jar.get(VEHICLE_COOKIE)?.value), currentUser()]);
+  const [vehicle, ctx] = await Promise.all([getVehicle(jar.get(VEHICLE_COOKIE)?.value), myShops()]);
+  const user = ctx?.user ?? null;
+  const shop = ctx?.shops[0];
   const label = vehicle ? await describeVehicle(vehicle) : null;
   const rows: [string, string, string][] = [
     ["My vehicle", label ? `${label.makeModel} ${label.year}` : "Not added", "/vehicle"],
@@ -42,6 +44,13 @@ export default async function AccountPage() {
             Log in with mobile number
           </Link>
         )}
+        <Link href={shop ? "/seller" : "/seller/join"} className="tap flex items-center gap-3 rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3.5">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm font-semibold">{shop ? "Seller panel" : "Sell on Souq Auto"}</span>
+            <span className="truncate text-xs text-fg/70">{shop ? `${shop.name} · orders, products, sales` : "Register your shop and reach car owners across the UAE"}</span>
+          </span>
+          <span aria-hidden="true" className="text-gold-text">→</span>
+        </Link>
         <div className="rounded-2xl border border-line bg-surface">
           {rows.map(([k, v, href], i) => (
             <Link key={k} href={href} className={`flex justify-between px-4 py-3.5 text-sm ${i < rows.length - 1 ? "border-b border-line" : ""}`}>

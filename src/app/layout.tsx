@@ -59,7 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CartProvider>
           {/* dark strip behind the phone's status bar (time, battery) so page content never sits under it */}
           <div aria-hidden="true" className="safe-top-strip fixed inset-x-0 top-0 z-40" />
-          <div className="safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_var(--c-line)]">{children}</div>
+          <div className="app-frame safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_var(--c-line)]">{children}</div>
         </CartProvider>
         <Splash />
         <ThemeSync />

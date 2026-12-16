@@ -39,6 +39,7 @@ export const CATEGORY_PHOTO: Record<string, PhotoKey> = {
   interior: "leather", electronics: "dashcam", lighting: "headlights", "car-care": "polishing", exterior: "desertSuv", maintenance: "mechanic",
 };
 
-export function productPhoto(art: string | undefined, category: string, width = 600) {
+export function productPhoto(art: string | undefined, category: string, width = 600, image?: string) {
+  if (image) return image;
   return photo(BY_ART[art ?? ""] ?? CATEGORY_PHOTO[category] ?? "heroStudio", width);
 }

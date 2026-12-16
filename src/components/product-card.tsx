@@ -24,7 +24,7 @@ export function ProductImage({ product, className = "", width = 600 }: { product
   return (
     <div className={`relative overflow-hidden bg-surface-2 ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={productPhoto(product.art, product.categorySlug, width)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={productPhoto(product.art, product.categorySlug, width, product.image)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
     </div>
   );
