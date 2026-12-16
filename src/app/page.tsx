@@ -34,7 +34,7 @@ export default function Welcome() {
           </label>
           <button className="tap flex h-[54px] items-center justify-center rounded-full bg-gold text-base font-bold text-ink">Continue</button>
         </form>
-        <Link href="/home" className="tap flex h-11 items-center justify-center text-sm font-semibold text-gray-200">
+        <Link href="/home" className="tap flex h-11 items-center justify-center text-sm font-semibold text-fg/80">
           Continue as guest
         </Link>
         <p className="text-center text-[13px] text-[#9c988e]">
