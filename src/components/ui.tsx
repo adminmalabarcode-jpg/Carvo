@@ -50,7 +50,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="safe-bottom fixed bottom-0 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-5 border-t border-line bg-white/95 pt-1.5 backdrop-blur-md"
+      className="safe-bottom fill-below fixed bottom-0 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-5 border-t border-line bg-white pt-1.5"
     >
       {NAV.map(({ href, label, Icon, match }) => {
         const active = match.some((m) => (m.endsWith("/") ? path.startsWith(m) : path === m));

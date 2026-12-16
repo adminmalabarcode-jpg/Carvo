@@ -197,7 +197,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
       )}
 
       {rows.length > 0 && (
-        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-white safe-bottom px-5 pt-3">
+        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-white safe-bottom fill-below px-5 pt-3">
           <div className="flex flex-col">
             <span className="text-xs text-muted">Total</span>
             <span className="text-xl font-bold">{formatAed(total)}</span>

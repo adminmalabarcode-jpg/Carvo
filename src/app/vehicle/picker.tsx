@@ -137,7 +137,7 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
         )}
       </div>
 
-      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-white safe-bottom px-5 pt-3">
+      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-white safe-bottom fill-below px-5 pt-3">
         <button
           type="button"
           disabled={!vehicleId || saving}

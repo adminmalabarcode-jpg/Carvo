@@ -4,13 +4,16 @@ import { Car, Road } from "@/components/car";
 import { CategoryIcon, IconBell, IconSearch, IconWrench } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { BottomNav, CartButton } from "@/components/ui";
-import { getCategories, getFitsVehicle, getProducts, getSellers, getVehicle, describeVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
+import { fitStatus, getCategories, getProducts, getSellers, getVehicle, describeVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
 
 export default async function Home() {
   const jar = await cookies();
   const vehicle = await getVehicle(jar.get(VEHICLE_COOKIE)?.value);
   const [categories, sellers] = await Promise.all([getCategories(), getSellers()]);
-  const picks = vehicle ? await getFitsVehicle(vehicle.id, 4) : (await getProducts()).slice(0, 4);
+  const all = await getProducts({ vehicleId: vehicle?.id });
+  const verified = vehicle ? all.filter((p) => fitStatus(p, vehicle.id) === "verified") : [];
+  const universal = all.filter((p) => p.fitment.kind === "universal");
+  const picks = (vehicle ? [...verified, ...universal] : all).slice(0, 4);
   const label = vehicle ? await describeVehicle(vehicle) : null;
 
   return (
@@ -90,7 +93,12 @@ export default async function Home() {
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-lg font-semibold">{label ? `Fits your ${label.model}` : "Popular right now"}</h2>
+          <div className="flex flex-col gap-0.5">
+            <h2 className="font-display text-lg font-semibold">{label ? `Fits your ${label.model}` : "Popular right now"}</h2>
+            {label && verified.length === 0 && (
+              <span className="text-[13px] text-muted">No accessories verified for your {label.model} yet — these fit most cars.</span>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             {picks.map((p) => (
               <ProductCard key={p.id} product={p} seller={sellers.find((s) => s.id === p.sellerId)} vehicleId={vehicle?.id} />
