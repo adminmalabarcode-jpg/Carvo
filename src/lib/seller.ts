@@ -6,12 +6,12 @@ export type Shop = {
   id: string; name: string; emirate: string; phone: string | null; email: string | null;
   trade_licence_no: string | null; licence_expiry: string | null; vat_trn: string | null; initials: string | null;
   status: "pending" | "active" | "suspended" | "rejected"; plan_id: string | null; commission_pct: number | null;
-  offers_installation: boolean; categories: string[]; rating: number;
+  offers_installation: boolean; categories: string[]; rating: number; status_note: string | null;
 };
 export type Plan = { id: string; name: string; monthly_fee_aed: number; commission_pct: number; product_limit: number | null; features: string[] };
 
 export const SHOP_COLS =
-  "id, name, emirate, phone, email, trade_licence_no, licence_expiry, vat_trn, initials, status, plan_id, commission_pct, offers_installation, categories, rating";
+  "id, name, emirate, phone, email, trade_licence_no, licence_expiry, vat_trn, initials, status, plan_id, commission_pct, offers_installation, categories, rating, status_note";
 
 /** Shops the signed-in user belongs to. null when nobody is signed in or Supabase isn't set up. */
 export async function myShops() {

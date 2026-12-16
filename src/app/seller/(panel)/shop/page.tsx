@@ -9,7 +9,11 @@ import { LogoutButton } from "@/app/account/logout-button";
 export const metadata = { title: "My shop — Souq Auto Seller" };
 
 export default async function MyShop() {
-  const [{ shop, plan, commission }, cats] = await Promise.all([requireShop("/seller/shop"), getCategories()]);
+  const [{ db, shop, plan, commission }, cats] = await Promise.all([requireShop("/seller/shop"), getCategories()]);
+  const [{ data: payouts }, { data: invoices }] = await Promise.all([
+    db.from("payouts").select("id, period_end, net, status, paid_at").eq("seller_id", shop.id).order("period_end", { ascending: false }).limit(6),
+    db.from("seller_invoices").select("id, period, amount_aed, status, due_date").eq("seller_id", shop.id).order("period", { ascending: false }).limit(6),
+  ]);
   const st = SHOP_STATUS[shop.status];
   return (
     <main className="page flex flex-col gap-5">
@@ -43,6 +47,22 @@ export default async function MyShop() {
             ) : null}
             <p className="text-xs text-muted">To change plan, contact Souq Auto support.</p>
           </Card>
+          <Card className="flex flex-col gap-2 p-5 text-sm">
+            <h2 className="mb-1 font-display text-lg font-semibold">Money</h2>
+            {(payouts ?? []).map((p) => (
+              <div key={p.id} className="flex items-center justify-between gap-2">
+                <span>Payout · orders up to {p.period_end}</span>
+                <span className="flex items-center gap-2"><b className="tabular-nums">{formatAed(Number(p.net))}</b><Pill tone={p.status === "paid" ? "ok" : p.status === "on_hold" ? "bad" : "wait"}>{p.status === "paid" ? "paid" : p.status === "on_hold" ? "on hold" : "coming"}</Pill></span>
+              </div>
+            ))}
+            {(invoices ?? []).map((i) => (
+              <div key={i.id} className="flex items-center justify-between gap-2">
+                <span>Plan fee · {new Date(i.period + "T00:00:00Z").toLocaleDateString("en-AE", { month: "short", year: "numeric", timeZone: "UTC" })}</span>
+                <span className="flex items-center gap-2"><span className="tabular-nums">{formatAed(Number(i.amount_aed))}</span><Pill tone={i.status === "paid" ? "ok" : i.status === "void" ? "muted" : "wait"}>{i.status === "due" ? `due ${i.due_date}` : i.status}</Pill></span>
+              </div>
+            ))}
+            {!payouts?.length && !invoices?.length && <span className="text-muted">Payouts for delivered orders and your monthly plan invoices show here.</span>}
+          </Card>
           <Card className="flex flex-col gap-2.5 p-5">
             <span className="text-sm font-semibold">Appearance</span>
             <ThemePicker />
@@ -50,6 +70,7 @@ export default async function MyShop() {
           <Card className="flex flex-col gap-1 p-5 text-sm">
             <span className="font-semibold">Status: {st.label}</span>
             <span className="text-muted">{st.note}</span>
+            {shop.status_note && <span><b>Note from Souq Auto:</b> {shop.status_note}</span>}
           </Card>
           <LogoutButton />
         </div>

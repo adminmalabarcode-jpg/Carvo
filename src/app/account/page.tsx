@@ -20,6 +20,7 @@ export default async function AccountPage() {
   const [vehicle, ctx] = await Promise.all([getVehicle(jar.get(VEHICLE_COOKIE)?.value), myShops()]);
   const user = ctx?.user ?? null;
   const shop = ctx?.shops[0];
+  const isAdmin = ctx ? (await ctx.db.from("profiles").select("role").eq("id", ctx.user.id).maybeSingle()).data?.role === "super_admin" : false;
   const label = vehicle ? await describeVehicle(vehicle) : null;
   const rows: [string, string, string][] = [
     ["My vehicle", label ? `${label.makeModel} ${label.year}` : "Not added", "/vehicle"],
@@ -42,6 +43,15 @@ export default async function AccountPage() {
         ) : (
           <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-full bg-fg text-sm font-semibold text-ground">
             Log in with mobile number
+          </Link>
+        )}
+        {isAdmin && (
+          <Link href="/admin" className="tap flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-sm font-semibold">Admin panel</span>
+              <span className="truncate text-xs text-muted">Approve shops & products, orders, billing</span>
+            </span>
+            <span aria-hidden="true" className="text-gold-text">→</span>
           </Link>
         )}
         <Link href={shop ? "/seller" : "/seller/join"} className="tap flex items-center gap-3 rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3.5">

@@ -68,6 +68,7 @@ export default async function SellerHome(props: PageProps<"/seller">) {
         <Card className={`flex flex-col gap-1 p-4 ${shop.status === "pending" ? "border-gold/40 bg-gold-soft" : ""}`}>
           <span className="font-semibold">{welcome ? "Your shop is registered 🎉" : st.label}</span>
           <span className="text-sm text-fg/80">{st.note}</span>
+          {shop.status_note && <span className="text-sm"><b>Note from Souq Auto:</b> {shop.status_note}</span>}
         </Card>
       )}
 

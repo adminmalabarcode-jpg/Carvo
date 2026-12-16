@@ -75,3 +75,6 @@ export const IconCamera = ({ size = 22, color = "currentColor" }: P) => (
 export const IconX = ({ size = 16, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
 );
+export const IconWallet = ({ size = 22, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M4 7l11-3v3M16 13.5h2" /></svg>
+);

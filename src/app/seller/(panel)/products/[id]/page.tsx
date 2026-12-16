@@ -13,7 +13,7 @@ export default async function EditProduct(props: PageProps<"/seller/products/[id
   const [{ db, shop }, opts] = await Promise.all([requireShop(`/seller/products/${id}`), formOptions()]);
   const { data: p } = await db
     .from("products")
-    .select("id, status, name, sku, category_slug, subcategory, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, images, art")
+    .select("id, status, name, sku, category_slug, subcategory, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, images, art, review_note")
     .eq("id", id)
     .eq("seller_id", shop.id)
     .maybeSingle();
@@ -31,6 +31,11 @@ export default async function EditProduct(props: PageProps<"/seller/products/[id
     <main className="page flex flex-col gap-5">
       <PageHead back="/seller/products" title={p.name} sub={p.sku} action={<Pill tone={st.tone}>{st.label}</Pill>} />
       {saved && <p role="status" className="rounded-2xl border border-ok/30 bg-ok/10 px-4 py-3 text-sm text-ok">{saved}</p>}
+      {p.status === "rejected" && (
+        <p className="rounded-2xl border border-bad/30 bg-bad/10 px-4 py-3 text-sm">
+          <b>Not approved:</b> {p.review_note ?? "Contact Souq Auto support."} Fix it and send for review again.
+        </p>
+      )}
       {p.status === "pending_review" && !saved && (
         <p className="rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-sm">Souq Auto is checking this product. It goes live once approved.</p>
       )}

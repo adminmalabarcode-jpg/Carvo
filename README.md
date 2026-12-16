@@ -34,9 +34,15 @@ Account → Appearance: **Auto** (follows the phone), **Light** or **Dark**. Col
 and start as *in review* on the Starter plan. Products a seller adds go to *in review* until the marketplace approves
 them. The test number is the owner of **Al Noor Car Accessories** with demo orders.
 
+## Super admin panel
+
+`/admin` — only accounts with `profiles.role = 'super_admin'` get in (everyone else sees "not found").
+Overview, Review (products, new shops, car fits), Sellers (approve, pause, plan & commission), Orders, and Billing
+(monthly plan invoices with `admin_create_invoices`, payouts of delivered orders with `admin_create_payouts`).
+
 ## Roadmap (phase 1)
 
 1. Customer app ✅ — installable, splash screen, tab bar
 2. Login with mobile OTP ✅, orders saved to the database (`place_order`) ✅
 3. Seller panel ✅ — dashboard, orders, products with photos and fitment, shop details; payouts later
-4. Super admin: sellers, plans & billing, fitment review
+4. Super admin ✅ — review queue, sellers, orders, plan invoices and payouts

@@ -2,15 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBox, IconHome, IconStore, IconTag } from "@/components/icons";
+import { IconBox, IconCheckCircle, IconHome, IconStore, IconTag, IconWallet } from "@/components/icons";
 import { LogoMark } from "@/components/logo";
 
-const NAV = [
-  { href: "/seller", label: "Dashboard", short: "Home", Icon: IconHome, exact: true },
-  { href: "/seller/orders", label: "Orders", short: "Orders", Icon: IconBox },
-  { href: "/seller/products", label: "Products", short: "Products", Icon: IconTag },
-  { href: "/seller/shop", label: "My shop", short: "Shop", Icon: IconStore },
-];
+export type PanelKind = "seller" | "admin";
+const NAVS = {
+  seller: [
+    { href: "/seller", label: "Dashboard", short: "Home", Icon: IconHome, exact: true },
+    { href: "/seller/orders", label: "Orders", short: "Orders", Icon: IconBox },
+    { href: "/seller/products", label: "Products", short: "Products", Icon: IconTag },
+    { href: "/seller/shop", label: "My shop", short: "Shop", Icon: IconStore },
+  ],
+  admin: [
+    { href: "/admin", label: "Overview", short: "Home", Icon: IconHome, exact: true },
+    { href: "/admin/review", label: "Review", short: "Review", Icon: IconCheckCircle },
+    { href: "/admin/sellers", label: "Sellers", short: "Sellers", Icon: IconStore },
+    { href: "/admin/orders", label: "Orders", short: "Orders", Icon: IconBox },
+    { href: "/admin/billing", label: "Billing", short: "Billing", Icon: IconWallet },
+  ],
+};
 
 function useActive() {
   const path = usePathname();
@@ -18,15 +28,16 @@ function useActive() {
 }
 
 /** Side menu on tablets and computers. */
-export function SellerSidebar() {
+export function SellerSidebar({ kind = "seller" }: { kind?: PanelKind }) {
   const active = useActive();
+  const NAV = NAVS[kind];
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-6 border-r border-line bg-surface px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] md:flex">
-      <Link href="/seller" className="flex items-center gap-2.5 px-2">
+      <Link href={kind === "admin" ? "/admin" : "/seller"} className="flex items-center gap-2.5 px-2">
         <LogoMark size={34} />
         <span className="flex flex-col leading-tight">
           <span className="font-display text-base font-bold">Souq Auto</span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-text">Seller</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-text">{kind === "admin" ? "Admin" : "Seller"}</span>
         </span>
       </Link>
       <nav aria-label="Seller" className="flex flex-col gap-1">
@@ -51,12 +62,14 @@ export function SellerSidebar() {
 }
 
 /** Tab bar on phones. */
-export function SellerTabs() {
+export function SellerTabs({ kind = "seller" }: { kind?: PanelKind }) {
   const active = useActive();
+  const NAV = NAVS[kind];
   return (
     <nav
       aria-label="Seller"
-      className="safe-bottom fill-below fixed bottom-0 left-0 z-30 grid w-full grid-cols-4 border-t border-line bg-[var(--c-bar)] pt-1.5 backdrop-blur-xl md:hidden"
+      style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}
+      className="safe-bottom fill-below fixed bottom-0 left-0 z-30 grid w-full border-t border-line bg-[var(--c-bar)] pt-1.5 backdrop-blur-xl md:hidden"
     >
       {NAV.map(({ href, short, Icon, exact }) => {
         const on = active(href, exact);
