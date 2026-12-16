@@ -13,7 +13,7 @@ export default async function OrderPage(props: PageProps<"/orders/[id]">) {
 
   if (!order)
     return (
-      <main className="page flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
+      <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col items-center justify-center gap-3 p-8 text-center">
         <span className="font-semibold">We couldn&apos;t find order {id}.</span>
         <span className="text-sm text-muted">Log in with the number you ordered from.</span>
         <Link href={`/login?next=/orders/${id}`} className="tap rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white">Log in</Link>

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: BRAND.name,
-    statusBarStyle: "black",
+    statusBarStyle: "black-translucent",
     startupImage: SPLASH.map(([w, h, d]) => ({
       url: `/splash/${w}x${h}@${d}x.png`,
       media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`,
@@ -51,7 +51,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="font-sans antialiased">
         <CartProvider>
-          <div className="mx-auto min-h-dvh max-w-[480px] bg-ground shadow-[0_0_0_1px_#e5e7eb]">{children}</div>
+          {/* dark strip behind the phone's status bar (time, battery) so page content never sits under it */}
+          <div aria-hidden="true" className="safe-top-strip fixed inset-x-0 top-0 z-40 bg-ink" />
+          <div className="safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_#e5e7eb]">{children}</div>
         </CartProvider>
         <Splash />
       </body>

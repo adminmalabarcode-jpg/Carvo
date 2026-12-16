@@ -56,7 +56,7 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
   }
 
   return (
-    <main className="page flex min-h-dvh flex-col pb-28">
+    <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col pb-28">
       <header className="flex items-center gap-3 px-5 pt-4">
         <BackLink href="/" />
         <div className="flex flex-col">

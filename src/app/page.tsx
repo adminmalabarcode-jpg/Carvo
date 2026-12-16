@@ -21,7 +21,7 @@ function Skyline() {
 
 export default function Welcome() {
   return (
-    <main className="flex min-h-dvh flex-col bg-ink text-white">
+    <main className="flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col bg-ink text-white">
       <header className="flex items-center gap-2.5 px-6 pt-6">
         <Logo />
       </header>

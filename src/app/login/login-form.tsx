@@ -65,7 +65,7 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
   }
 
   return (
-    <main className="page flex min-h-dvh flex-col bg-ink text-white">
+    <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col bg-ink text-white">
       <header className="flex items-center gap-3 px-5 pt-4">
         <BackLink href="/" dark />
       </header>
