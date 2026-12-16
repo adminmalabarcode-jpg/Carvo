@@ -1,37 +1,55 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { IconUser } from "@/components/icons";
 import { BottomNav } from "@/components/ui";
 import { describeVehicle, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
+import { currentUser } from "@/lib/supabase/server";
+import { LogoutButton } from "./logout-button";
 
-export const metadata = { title: "Account — Carvo" };
+export const metadata = { title: "Account — Souq Auto" };
+
+function prettyPhone(p?: string) {
+  if (!p) return "";
+  const d = p.replace(/^\+?971/, "");
+  return `+971 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`;
+}
 
 export default async function AccountPage() {
   const jar = await cookies();
-  const vehicle = await getVehicle(jar.get(VEHICLE_COOKIE)?.value);
+  const [vehicle, user] = await Promise.all([getVehicle(jar.get(VEHICLE_COOKIE)?.value), currentUser()]);
   const label = vehicle ? await describeVehicle(vehicle) : null;
-  const rows: [string, string][] = [
-    ["My vehicle", label ? `${label.makeModel} ${label.year}` : "Not added"],
-    ["Addresses", "Add a delivery address"],
-    ["Language", "English · العربية"],
-    ["Help & returns", "Chat with support"],
+  const rows: [string, string, string][] = [
+    ["My vehicle", label ? `${label.makeModel} ${label.year}` : "Not added", "/vehicle"],
+    ["My orders", "Track and reorder", "/orders"],
+    ["Language", "English · العربية", "/account"],
+    ["Help & returns", "Chat with support", "/account"],
   ];
   return (
     <main className="page px-5 pb-28 pt-5">
       <h1 className="mb-4 font-display text-2xl font-semibold">Account</h1>
       <div className="stagger flex flex-col gap-3">
-        <Link href="/" className="tap flex h-12 items-center justify-center rounded-[14px] bg-ink text-sm font-semibold text-white">Log in with mobile number</Link>
+        {user ? (
+          <div className="flex items-center gap-3 rounded-2xl bg-ink px-4 py-4 text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-2"><IconUser color="#FCD34D" /></span>
+            <div className="flex flex-col">
+              <span className="text-xs text-[#a7b0be]">Logged in as</span>
+              <span className="font-semibold">{prettyPhone(user.phone)}</span>
+            </div>
+          </div>
+        ) : (
+          <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-[14px] bg-ink text-sm font-semibold text-white">
+            Log in with mobile number
+          </Link>
+        )}
         <div className="rounded-2xl border border-line bg-white">
-          {rows.map(([k, v], i) => (
-            <Link
-              key={k}
-              href={k === "My vehicle" ? "/vehicle" : "/account"}
-              className={`flex justify-between px-4 py-3.5 text-sm ${i < rows.length - 1 ? "border-b border-gray-100" : ""}`}
-            >
+          {rows.map(([k, v, href], i) => (
+            <Link key={k} href={href} className={`flex justify-between px-4 py-3.5 text-sm ${i < rows.length - 1 ? "border-b border-gray-100" : ""}`}>
               <span className="font-semibold">{k}</span>
               <span className="text-muted">{v}</span>
             </Link>
           ))}
         </div>
+        {user && <LogoutButton />}
       </div>
       <BottomNav />
     </main>

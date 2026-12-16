@@ -7,15 +7,22 @@ import { useCart } from "@/components/cart";
 import { ProductImage } from "@/components/product-card";
 import { BackLink } from "@/components/ui";
 import { formatAed } from "@/lib/format";
-import { DELIVERY, newOrderId, PAYMENT, saveOrder, vatIncluded, type DeliveryOption, type PaymentOption } from "@/lib/orders";
+import { DELIVERY, EMIRATES, PAYMENT, vatIncluded, type Address, type DeliveryOption, type PaymentOption } from "@/lib/orders";
+import { browserClient } from "@/lib/supabase/browser";
 import type { Product, Seller } from "@/lib/types";
 
-export function Checkout({ products, sellers }: { products: Product[]; sellers: Seller[] }) {
+type Props = { products: Product[]; sellers: Seller[]; loggedIn: boolean; userPhone: string; addresses: Address[] };
+
+export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: Props) {
   const router = useRouter();
   const { lines, setQty, toggleInstall, clear, ready } = useCart();
   const [delivery, setDelivery] = useState<DeliveryOption>("next-day");
   const [payment, setPayment] = useState<PaymentOption>("card");
   const [placing, setPlacing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [addressId, setAddressId] = useState(addresses[0]?.id ?? "");
+  const [newAddr, setNewAddr] = useState({ emirate: "Sharjah", area: "", line: "" });
+  const needsAddress = delivery !== "pickup";
 
   const rows = lines
     .map((l) => ({ line: l, product: products.find((p) => p.id === l.productId) }))
@@ -25,19 +32,40 @@ export function Checkout({ products, sellers }: { products: Product[]; sellers: 
   const fee = DELIVERY[delivery].fee;
   const total = items + fee;
 
-  function place() {
+  async function place() {
     setPlacing(true);
-    const id = newOrderId();
-    saveOrder({
-      id,
-      placedAt: new Date().toISOString(),
-      delivery,
-      payment,
-      totalAed: total,
-      lines: rows.map(({ line, product }) => ({ ...line, name: product.name, price: product.priceAed, installAed: product.installAed, sellerId: product.sellerId })),
+    setError(null);
+    const sb = browserClient();
+    let address: string | null = needsAddress ? addressId || null : null;
+    if (needsAddress && !address) {
+      if (!newAddr.area.trim() || !newAddr.line.trim()) {
+        setPlacing(false);
+        return setError("Add your area and building / street.");
+      }
+      const { data: u } = await sb.auth.getUser();
+      const { data, error } = await sb
+        .from("addresses")
+        .insert({ user_id: u.user!.id, label: "Home", emirate: newAddr.emirate, area: newAddr.area.trim(), line: newAddr.line.trim(), phone: userPhone || "-" })
+        .select("id")
+        .single();
+      if (error) {
+        setPlacing(false);
+        return setError(error.message);
+      }
+      address = data.id;
+    }
+    const { data: orderId, error } = await sb.rpc("place_order", {
+      p_items: rows.map(({ line }) => ({ product_id: line.productId, qty: line.qty, install: line.install })),
+      p_delivery: delivery,
+      p_payment: payment,
+      p_address: address,
     });
+    if (error) {
+      setPlacing(false);
+      return setError(error.message);
+    }
     clear();
-    router.push(`/orders/${id}`);
+    router.push(`/orders/${orderId}`);
   }
 
   return (
@@ -98,6 +126,49 @@ export function Checkout({ products, sellers }: { products: Product[]; sellers: 
             ))}
           </div>
 
+          {needsAddress && loggedIn && (
+            <>
+              <h2 className="mt-1 text-sm font-bold">Deliver to</h2>
+              {addresses.length > 0 && (
+                <div className="flex flex-col gap-2" role="radiogroup" aria-label="Address">
+                  {addresses.map((a) => (
+                    <button
+                      key={a.id}
+                      role="radio"
+                      aria-checked={addressId === a.id}
+                      onClick={() => setAddressId(a.id)}
+                      className={`tap flex flex-col rounded-[14px] bg-white px-3.5 py-3 text-left ${addressId === a.id ? "border-2 border-ink" : "border border-line"}`}
+                    >
+                      <span className="text-[13px] font-semibold">{a.label} · {a.line}</span>
+                      <span className="text-xs text-muted">{a.area}, {a.emirate}</span>
+                    </button>
+                  ))}
+                  <button onClick={() => setAddressId("")} className={`tap rounded-[14px] px-3.5 py-3 text-left text-[13px] font-semibold ${addressId === "" ? "border-2 border-ink bg-white" : "border border-dashed border-line"}`}>
+                    + New address
+                  </button>
+                </div>
+              )}
+              {addressId === "" && (
+                <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-white p-3.5">
+                  <label className="flex flex-col gap-1 text-xs font-semibold">
+                    Emirate
+                    <select value={newAddr.emirate} onChange={(e) => setNewAddr({ ...newAddr, emirate: e.target.value })} className="h-11 rounded-[10px] border border-line bg-white px-2.5 font-normal">
+                      {EMIRATES.map((e) => <option key={e}>{e}</option>)}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs font-semibold">
+                    Area
+                    <input value={newAddr.area} onChange={(e) => setNewAddr({ ...newAddr, area: e.target.value })} placeholder="e.g. Al Majaz 2" className="h-11 rounded-[10px] border border-line px-2.5 font-normal" />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs font-semibold">
+                    Building / villa, street
+                    <input value={newAddr.line} onChange={(e) => setNewAddr({ ...newAddr, line: e.target.value })} placeholder="e.g. Villa 14, Street 21" className="h-11 rounded-[10px] border border-line px-2.5 font-normal" />
+                  </label>
+                </div>
+              )}
+            </>
+          )}
+
           <h2 className="mt-1 text-sm font-bold">Payment</h2>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Payment">
             {(Object.keys(PAYMENT) as PaymentOption[]).map((k) => (
@@ -118,18 +189,28 @@ export function Checkout({ products, sellers }: { products: Product[]; sellers: 
             <div className="flex justify-between"><span className="text-muted">Delivery</span><span>{fee ? formatAed(fee) : "Free"}</span></div>
             <div className="flex justify-between"><span className="text-muted">Includes VAT 5%</span><span>{formatAed(vatIncluded(total))}</span></div>
           </div>
+          {payment !== "cod" && (
+            <p className="rounded-xl bg-amber-soft px-3 py-2.5 text-xs text-amber-900">Online payment is being set up — your order is saved and the seller will confirm payment with you.</p>
+          )}
+          {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-800">{error}</p>}
         </div>
       )}
 
       {rows.length > 0 && (
-        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-white px-5 pb-5 pt-3">
+        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-white safe-bottom px-5 pt-3">
           <div className="flex flex-col">
             <span className="text-xs text-muted">Total</span>
             <span className="text-xl font-bold">{formatAed(total)}</span>
           </div>
-          <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-amber text-[15px] font-bold text-ink disabled:opacity-60">
-            {placing ? "Placing…" : "Place order"}
-          </button>
+          {loggedIn ? (
+            <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-amber text-[15px] font-bold text-ink disabled:opacity-60">
+              {placing ? "Placing…" : "Place order"}
+            </button>
+          ) : (
+            <Link href="/login?next=/cart" className="tap flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-ink text-[15px] font-bold text-white">
+              Log in to place order
+            </Link>
+          )}
         </div>
       )}
     </main>

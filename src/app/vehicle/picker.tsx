@@ -46,9 +46,11 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
   const step = !makeId ? 1 : !modelId ? 2 : !year ? 3 : 4;
   const label = [makes.find((m) => m.id === makeId)?.name, models.find((m) => m.id === modelId)?.name, year].filter(Boolean).join(" ");
 
-  function save() {
+  const [saving, setSaving] = useState(false);
+  async function save() {
     if (!vehicleId) return;
-    saveVehicle(vehicleId);
+    setSaving(true);
+    await saveVehicle(vehicleId);
     router.push("/home");
     router.refresh();
   }
@@ -135,14 +137,14 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
         )}
       </div>
 
-      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-white px-5 pb-5 pt-3">
+      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-white safe-bottom px-5 pt-3">
         <button
           type="button"
-          disabled={!vehicleId}
+          disabled={!vehicleId || saving}
           onClick={save}
           className="tap flex h-[52px] w-full items-center justify-center rounded-[14px] bg-amber text-[15px] font-bold text-ink disabled:opacity-40"
         >
-          Save vehicle &amp; start shopping
+          {saving ? "Saving…" : "Save vehicle & start shopping"}
         </button>
       </div>
     </main>

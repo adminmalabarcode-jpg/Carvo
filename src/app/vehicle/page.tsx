@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { getMakes, getModels, getVehicle, getVehicles, VEHICLE_COOKIE } from "@/lib/catalog";
 import { VehiclePicker } from "./picker";
 
-export const metadata = { title: "Add your vehicle — Carvo" };
+export const metadata = { title: "Add your vehicle — Souq Auto" };
 
 export default async function VehiclePage() {
   const jar = await cookies();

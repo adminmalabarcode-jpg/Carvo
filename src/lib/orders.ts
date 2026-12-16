@@ -1,19 +1,6 @@
-// Orders are kept on the device until the Supabase backend is connected.
-import type { CartLine } from "./types";
-
+// Shared order labels and money helpers.
 export type DeliveryOption = "next-day" | "same-day" | "pickup";
 export type PaymentOption = "card" | "apple-pay" | "cod" | "instalments";
-
-export type PlacedOrder = {
-  id: string;
-  placedAt: string;
-  lines: (CartLine & { name: string; price: number; installAed?: number; sellerId: string })[];
-  delivery: DeliveryOption;
-  payment: PaymentOption;
-  totalAed: number;
-};
-
-const KEY = "carvo_orders_v1";
 
 export const DELIVERY: Record<DeliveryOption, { label: string; fee: number; note: string }> = {
   "next-day": { label: "Next day", fee: 0, note: "Free" },
@@ -28,27 +15,24 @@ export const PAYMENT: Record<PaymentOption, string> = {
   instalments: "Pay in 4 instalments",
 };
 
-export function readOrders(): PlacedOrder[] {
-  try {
-    return JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as PlacedOrder[];
-  } catch {
-    return [];
-  }
-}
+/** Shipment statuses in the order they happen */
+export const SHIPMENT_STEPS = [
+  { status: "placed", label: "Order placed" },
+  { status: "accepted", label: "Seller accepted" },
+  { status: "packed", label: "Packed" },
+  { status: "out_for_delivery", label: "Out for delivery" },
+  { status: "delivered", label: "Delivered" },
+] as const;
 
-export function saveOrder(o: PlacedOrder) {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify([o, ...readOrders()].slice(0, 20)));
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-export function newOrderId() {
-  return `CV-${Math.floor(10000 + Math.random() * 89999)}`;
+export function stepIndex(status: string) {
+  const i = SHIPMENT_STEPS.findIndex((s) => s.status === status);
+  return i < 0 ? 0 : i;
 }
 
 /** UAE prices include 5% VAT; this is the VAT part of a VAT-inclusive total. */
 export function vatIncluded(total: number) {
   return Math.round((total - total / 1.05) * 100) / 100;
 }
+
+export type Address = { id: string; label: string; emirate: string; area: string; line: string; phone: string };
+export const EMIRATES = ["Sharjah", "Dubai", "Ajman", "Abu Dhabi", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"];

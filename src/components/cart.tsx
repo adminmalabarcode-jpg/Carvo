@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { CartLine } from "@/lib/types";
+import { syncVehicleToAccount, writeVehicleCookie } from "@/lib/vehicle-sync";
 
 type CartCtx = {
   lines: CartLine[];
@@ -14,7 +15,7 @@ type CartCtx = {
 };
 
 const Ctx = createContext<CartCtx | null>(null);
-const KEY = "carvo_cart_v1";
+const KEY = "souqauto_cart_v1";
 
 function load(): CartLine[] {
   try {
@@ -76,7 +77,8 @@ export function useCart() {
   return c;
 }
 
-/** Saves the chosen vehicle in a cookie so server pages can filter by fitment. */
-export function saveVehicle(vehicleId: string) {
-  document.cookie = `carvo_vehicle=${encodeURIComponent(vehicleId)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+/** Saves the chosen vehicle on this device (cookie, read by server pages) and in the account if logged in. */
+export async function saveVehicle(vehicleId: string) {
+  writeVehicleCookie(vehicleId);
+  await syncVehicleToAccount();
 }

@@ -3,7 +3,7 @@ import * as sample from "./sample";
 import { publicClient } from "./supabase/public";
 import type { Category, FitStatus, Make, Model, Product, Seller, Vehicle } from "./types";
 
-export const VEHICLE_COOKIE = "carvo_vehicle";
+export const VEHICLE_COOKIE = "souqauto_vehicle";
 
 type ProductRow = {
   id: string; seller_id: string; category_slug: string; subcategory: string; name: string; sku: string;

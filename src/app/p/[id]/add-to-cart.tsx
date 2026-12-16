@@ -25,7 +25,7 @@ export function AddToCart({ productId, price, installAed, inStock }: { productId
         </label>
       ) : null}
 
-      <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-line bg-white px-5 pb-5 pt-3">
+      <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-line bg-white safe-bottom px-5 pt-3">
         {added ? (
           <>
             <span className="page flex-1 text-sm font-semibold text-emerald-700">✓ Added to cart</span>

@@ -36,7 +36,7 @@ export default async function CategoryPage(props: PageProps<"/c/[slug]">) {
     <main className="page pb-28">
       <div className="flex flex-col gap-3.5 border-b border-line bg-white px-5 pb-3.5 pt-4">
         <div className="flex items-center gap-3">
-          <BackLink href="/home" />
+          <BackLink href="/categories" />
           <div className="flex min-w-0 flex-1 flex-col">
             <h1 className="font-display text-xl font-semibold">{category.name}</h1>
             <span className="truncate text-xs text-muted">
