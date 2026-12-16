@@ -80,11 +80,11 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
       {!sentTo ? (
         <form onSubmit={send} className="stagger flex flex-col gap-4 px-6 pt-6">
           <h1 className="font-display text-[28px] font-semibold leading-tight">Log in with your mobile</h1>
-          <p className="text-[15px] text-[#c9d0da]">We&apos;ll send a 6-digit code by SMS.</p>
+          <p className="text-[15px] text-[#c9c4b8]">We&apos;ll send a 6-digit code by SMS.</p>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] text-[#c9d0da]">Mobile number</span>
-            <span className="flex h-[54px] overflow-hidden rounded-[14px] border border-[#334155] bg-ink-2 focus-within:border-amber">
-              <span className="flex items-center border-r border-[#334155] px-3.5 font-semibold">+971</span>
+            <span className="text-[13px] text-[#c9c4b8]">Mobile number</span>
+            <span className="flex h-[54px] overflow-hidden rounded-[14px] border border-[#2a2b31] bg-ink-2 focus-within:border-gold">
+              <span className="flex items-center border-r border-[#2a2b31] px-3.5 font-semibold">+971</span>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -93,19 +93,19 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
                 autoFocus
                 placeholder="50 123 4567"
                 aria-invalid={Boolean(error)}
-                className="min-w-0 flex-1 bg-transparent px-3.5 text-white outline-none placeholder:text-[#7c8696]"
+                className="min-w-0 flex-1 bg-transparent px-3.5 text-white outline-none placeholder:text-[#6f6c65]"
               />
             </span>
           </label>
           {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-          <button disabled={busy} className="tap flex h-[54px] items-center justify-center rounded-[14px] bg-amber text-base font-bold text-ink disabled:opacity-60">
+          <button disabled={busy} className="tap flex h-[54px] items-center justify-center rounded-full bg-gold text-base font-bold text-ink disabled:opacity-60">
             {busy ? "Sending…" : "Send code"}
           </button>
         </form>
       ) : (
         <div className="stagger flex flex-col gap-4 px-6 pt-6">
           <h1 className="font-display text-[28px] font-semibold leading-tight">Enter the code</h1>
-          <p className="text-[15px] text-[#c9d0da]">
+          <p className="text-[15px] text-[#c9c4b8]">
             Sent to <b className="text-white">{sentTo.replace(/^\+971(\d{2})(\d{3})(\d+)$/, "+971 $1 $2 $3")}</b>
           </p>
           <label className="relative block">
@@ -129,7 +129,7 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
                 <span
                   key={i}
                   className={`flex h-14 items-center justify-center rounded-xl border bg-ink-2 font-display text-2xl font-semibold transition-colors ${
-                    i === code.length && !busy ? "border-amber" : code[i] ? "border-[#64748b]" : "border-[#334155]"
+                    i === code.length && !busy ? "border-gold" : code[i] ? "border-[#4a4b52]" : "border-[#2a2b31]"
                   }`}
                 >
                   {code[i] ?? ""}
@@ -138,16 +138,16 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
             </span>
           </label>
           {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-          {busy && <p className="text-sm text-[#c9d0da]">Checking…</p>}
+          {busy && <p className="text-sm text-[#c9c4b8]">Checking…</p>}
           <button
             type="button"
             disabled={wait > 0 || busy}
             onClick={() => send()}
-            className="tap h-11 self-start text-sm font-semibold text-[#fcd34d] disabled:text-[#7c8696]"
+            className="tap h-11 self-start text-sm font-semibold text-[#e5c886] disabled:text-[#6f6c65]"
           >
             {wait > 0 ? `Resend code in ${wait}s` : "Resend code"}
           </button>
-          <button type="button" onClick={() => { setSentTo(null); setError(null); }} className="tap h-11 self-start text-sm text-[#c9d0da]">
+          <button type="button" onClick={() => { setSentTo(null); setError(null); }} className="tap h-11 self-start text-sm text-[#c9c4b8]">
             Change number
           </button>
         </div>

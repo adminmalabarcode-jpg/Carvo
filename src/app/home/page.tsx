@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Car, Road } from "@/components/car";
-import { CategoryIcon, IconBell, IconSearch, IconWrench } from "@/components/icons";
+import { IconBell, IconSearch } from "@/components/icons";
+import { LogoMark } from "@/components/logo";
 import { ProductCard } from "@/components/product-card";
 import { BottomNav, CartButton } from "@/components/ui";
-import { fitStatus, getCategories, getProducts, getSellers, getVehicle, describeVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
+import { describeVehicle, fitStatus, getCategories, getProducts, getSellers, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
+import { CATEGORY_PHOTO, photo } from "@/lib/images";
 
 export default async function Home() {
   const jar = await cookies();
@@ -13,85 +15,112 @@ export default async function Home() {
   const all = await getProducts({ vehicleId: vehicle?.id });
   const verified = vehicle ? all.filter((p) => fitStatus(p, vehicle.id) === "verified") : [];
   const universal = all.filter((p) => p.fitment.kind === "universal");
-  const picks = (vehicle ? [...verified, ...universal] : all).slice(0, 4);
+  const picks = (vehicle ? [...verified, ...universal] : all).slice(0, 6);
   const label = vehicle ? await describeVehicle(vehicle) : null;
 
   return (
     <main className="page pb-28">
-      <div className="stagger flex flex-col gap-4 px-5 pt-5">
-        <header className="flex items-center justify-between">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted">Deliver to</span>
-            <span className="text-[15px] font-semibold">Sharjah ▾</span>
-          </div>
-          <div className="flex gap-2">
-            <button aria-label="Notifications" className="tap flex h-11 w-11 items-center justify-center rounded-[14px] border border-line bg-white">
-              <IconBell />
-            </button>
-            <CartButton />
-          </div>
-        </header>
+      {/* ---------- hero */}
+      <section className="relative h-[430px] overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo("heroDesert", 1200)} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-ground" />
+        <div className="relative flex h-full flex-col px-5 pt-4">
+          <header className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <LogoMark size={34} />
+              <div className="flex flex-col leading-tight">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-fg/70">Deliver to</span>
+                <span className="text-sm font-semibold">Sharjah ▾</span>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button aria-label="Notifications" className="glass tap flex h-11 w-11 items-center justify-center rounded-full border border-white/10">
+                <IconBell />
+              </button>
+              <CartButton />
+            </div>
+          </header>
 
-        <form action="/search" className="flex h-12 items-center gap-2.5 rounded-[14px] border border-line bg-white px-3.5">
-          <IconSearch color="#5B6472" />
-          <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-        </form>
+          <div className="stagger mt-auto flex flex-col gap-4 pb-24">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-text">Premium car accessories</span>
+            <h1 className="font-display text-[32px] font-semibold leading-[1.1]">
+              {label ? (
+                <>Made for your <span className="text-gold-grad">{label.model}</span></>
+              ) : (
+                <>Accessories that <span className="text-gold-grad">fit your car</span></>
+              )}
+            </h1>
+            <form action="/search" className="glass flex h-[52px] items-center gap-2.5 rounded-full border border-white/10 px-4">
+              <IconSearch color="#C9C4B8" />
+              <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg/50" />
+            </form>
+          </div>
+        </div>
+      </section>
 
-        <section className="flex flex-col gap-1.5 overflow-hidden rounded-[20px] bg-ink px-[18px] py-4 text-white">
+      <div className="relative -mt-16 flex flex-col gap-7 px-5">
+        {/* ---------- garage */}
+        <section className="glass flex flex-col gap-1 overflow-hidden rounded-[28px] border border-white/10 px-5 pb-4 pt-4 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-[#a7b0be]">My vehicle</span>
-            <Link href="/vehicle" className="tap flex h-9 items-center rounded-[10px] border border-[#334155] px-3.5 text-[13px] font-semibold">
-              {vehicle ? "Change" : "Add"}
+            <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">My garage</span>
+            <Link href="/vehicle" className="tap rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold">
+              {vehicle ? "Change" : "Add car"}
             </Link>
           </div>
-          <div className="relative -mx-[18px] h-[84px]">
-            <Road className="absolute inset-x-0 bottom-1.5" />
-            <div className="drive-in absolute bottom-2 left-1/2 -ml-[95px]">
-              <Car width={190} label={label ? label.makeModel : "Add your car"} body={vehicle ? "#F59E0B" : "#475569"} />
+          <div className="relative -mx-5 h-[76px]">
+            <Road className="absolute inset-x-0 bottom-1 opacity-50" />
+            <div className="drive-in absolute bottom-1.5 left-1/2 -ml-[85px]">
+              <Car width={170} label={label ? label.makeModel : "Add your car"} body={vehicle ? "#D6B36A" : "#4a4b52"} />
             </div>
           </div>
           {label ? (
             <div className="flex items-end justify-between gap-2">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-display text-[21px] font-semibold leading-tight">{label.makeModel}</span>
-                <span className="truncate text-[13px] text-[#c9d0da]">{label.year} · {label.variant}</span>
+              <div className="flex min-w-0 flex-col">
+                <span className="font-display text-xl font-semibold leading-tight">{label.makeModel}</span>
+                <span className="truncate text-xs text-muted">{label.year} · {label.variant}</span>
               </div>
-              <span className="flex flex-none items-center gap-1.5 rounded-lg bg-emerald-900 px-2.5 py-1 text-xs font-semibold text-emerald-200">
-                <span className="h-[7px] w-[7px] rounded-full bg-emerald-400" />
-                Verified fit on
+              <span className="flex flex-none items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {verified.length} verified fits
               </span>
             </div>
           ) : (
-            <Link href="/vehicle" className="font-display text-lg font-semibold">
-              Add your car to see parts that fit →
-            </Link>
+            <Link href="/vehicle" className="font-display text-lg font-semibold">Add your car to see what fits →</Link>
           )}
         </section>
 
+        {/* ---------- categories */}
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
             <h2 className="font-display text-lg font-semibold">Shop by category</h2>
+            <Link href="/categories" className="text-xs font-semibold text-gold-text">View all</Link>
           </div>
-          <div className="no-scrollbar -mr-5 flex gap-2.5 overflow-x-auto pr-5">
+          <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
             {categories.map((c) => (
-              <Link key={c.slug} href={`/c/${c.slug}`} className="tap flex w-[72px] flex-none flex-col items-center gap-1.5 text-xs font-medium">
-                <span className={`flex h-16 w-16 items-center justify-center rounded-[18px] ${c.slug === "electronics" ? "bg-amber-soft" : "border border-line bg-white"}`}>
-                  <CategoryIcon icon={c.icon} color={c.slug === "electronics" ? "#92400E" : "#0B1220"} />
-                </span>
-                {c.name}
+              <Link key={c.slug} href={`/c/${c.slug}`} className="tap relative h-[150px] w-[118px] flex-none overflow-hidden rounded-3xl border border-line">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo(CATEGORY_PHOTO[c.slug] ?? "heroStudio", 300)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <span className="absolute inset-x-3 bottom-3 text-[13px] font-semibold">{c.name}</span>
               </Link>
             ))}
           </div>
         </section>
 
-        <section className="flex items-center gap-3.5 rounded-[18px] bg-amber-soft px-4 py-3">
-          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-[14px] bg-amber"><IconWrench /></span>
-          <div className="flex flex-col">
-            <span className="text-[15px] font-bold">Buy + get it fitted</span>
-            <span className="text-[13px] text-amber-900">Add installation at the seller&apos;s shop</span>
+        {/* ---------- install banner */}
+        <Link href="/c/electronics" className="tap relative flex h-[150px] overflow-hidden rounded-[28px] border border-line">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo("polishing", 900)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent" />
+          <div className="relative flex flex-col justify-center gap-1.5 px-5">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-text">Buy + get it fitted</span>
+            <span className="max-w-[60%] font-display text-xl font-semibold leading-tight">Installation at the seller&apos;s shop</span>
+            <span className="text-xs text-fg/70">Dash cams, screens, lights & more →</span>
           </div>
-        </section>
+        </Link>
 
+        {/* ---------- picks */}
         <section className="flex flex-col gap-3">
           <div className="flex flex-col gap-0.5">
             <h2 className="font-display text-lg font-semibold">{label ? `Fits your ${label.model}` : "Popular right now"}</h2>
@@ -105,6 +134,22 @@ export default async function Home() {
             ))}
           </div>
         </section>
+
+        {/* ---------- sellers */}
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-lg font-semibold">Trusted sellers</h2>
+          <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
+            {sellers.map((s) => (
+              <div key={s.id} className="flex w-[150px] flex-none flex-col gap-2 rounded-3xl border border-line bg-surface p-3.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold font-display text-sm font-bold text-ink">{s.initials}</span>
+                <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{s.name}</span>
+                <span className="text-[11px] text-muted">{s.emirate} · ★ {s.rating}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <p className="pb-2 text-center text-[10px] text-muted/70">Photos: Unsplash (free licence), for illustration.</p>
       </div>
       <BottomNav />
     </main>

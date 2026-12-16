@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CategoryIcon, IconSearch } from "@/components/icons";
+import { IconSearch } from "@/components/icons";
 import { BottomNav } from "@/components/ui";
 import { getCategories, getProducts } from "@/lib/catalog";
+import { CATEGORY_PHOTO, photo } from "@/lib/images";
 
 export const metadata = { title: "Categories — Souq Auto" };
 
@@ -9,22 +10,27 @@ export default async function CategoriesPage() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   return (
     <main className="page px-5 pb-28 pt-5">
-      <h1 className="mb-4 font-display text-2xl font-semibold">Categories</h1>
-      <form action="/search" className="mb-4 flex h-12 items-center gap-2.5 rounded-[14px] border border-line bg-white px-3.5">
-        <IconSearch color="#5B6472" />
-        <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent outline-none" />
+      <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-text">Browse</span>
+      <h1 className="mb-4 font-display text-[28px] font-semibold">Categories</h1>
+      <form action="/search" className="mb-5 flex h-[52px] items-center gap-2.5 rounded-full border border-line bg-surface px-4">
+        <IconSearch color="#9C988E" />
+        <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
       </form>
       <div className="stagger grid grid-cols-2 gap-3">
-        {categories.map((c) => {
+        {categories.map((c, i) => {
           const n = products.filter((p) => p.categorySlug === c.slug).length;
           return (
-            <Link key={c.slug} href={`/c/${c.slug}`} className="tap flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-amber-soft">
-                <CategoryIcon icon={c.icon} color="#92400E" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-[15px] font-semibold">{c.name}</span>
-                <span className="text-xs text-muted">{n ? `${n} product${n > 1 ? "s" : ""}` : "Coming soon"}</span>
+            <Link
+              key={c.slug}
+              href={`/c/${c.slug}`}
+              className={`tap relative overflow-hidden rounded-[28px] border border-line ${i === 0 ? "col-span-2 h-[180px]" : "h-[200px]"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo(CATEGORY_PHOTO[c.slug] ?? "heroStudio", i === 0 ? 900 : 500)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+              <span className="absolute inset-x-4 bottom-4 flex flex-col">
+                <span className="font-display text-lg font-semibold">{c.name}</span>
+                <span className="text-xs text-fg/70">{n ? `${n} product${n > 1 ? "s" : ""}` : "Coming soon"}</span>
               </span>
             </Link>
           );

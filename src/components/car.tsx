@@ -15,8 +15,8 @@ function Wheel({ cx, stroke = "#4B5563", spin = true }: { cx: number; stroke?: s
 
 export function Car({
   width = 190,
-  body = "#F59E0B",
-  glass = "#0B1220",
+  body = "#D6B36A",
+  glass = "#0B0B0D",
   label = "Your car",
   moving = true,
 }: {
@@ -32,7 +32,7 @@ export function Car({
         <path d={BODY} fill={body} />
         <path d={GLASS} fill={glass} opacity="0.85" />
         <path d="M100 50H116M150 50H166" stroke={glass} strokeWidth="2" strokeLinecap="round" opacity="0.45" />
-        <rect x="219" y="51" width="12" height="6" rx="3" fill="#FEF9C3" />
+        <rect x="219" y="51" width="12" height="6" rx="3" fill="#FFF3CF" />
         <rect x="14" y="52" width="7" height="7" rx="2" fill="#EF4444" />
       </g>
       <Wheel cx={62} spin={moving} />
@@ -45,11 +45,11 @@ export function Car({
 export function CarDrawing({ width = 150, label = "Your vehicle" }: { width?: number; label?: string }) {
   return (
     <svg role="img" aria-label={label} width={width} height={(width * 96) / 240} viewBox="0 0 240 96" className="block overflow-visible">
-      <path d={BODY} fill="#F59E0B" className="fade-late" />
-      <path d={BODY} fill="none" stroke="#FCD34D" strokeWidth="2" className="draw" />
-      <path d={GLASS} fill="#0B1220" className="fade-late" />
-      <Wheel cx={62} stroke="#FCD34D" />
-      <Wheel cx={186} stroke="#FCD34D" />
+      <path d={BODY} fill="#D6B36A" className="fade-late" />
+      <path d={BODY} fill="none" stroke="#E5C886" strokeWidth="2" className="draw" />
+      <path d={GLASS} fill="#0B0B0D" className="fade-late" />
+      <Wheel cx={62} stroke="#E5C886" />
+      <Wheel cx={186} stroke="#E5C886" />
     </svg>
   );
 }

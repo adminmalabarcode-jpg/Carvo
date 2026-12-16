@@ -70,21 +70,21 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
 
   return (
     <main className="page pb-32">
-      <header className="flex items-center gap-3 border-b border-line bg-white px-5 pb-3 pt-4">
+      <header className="flex items-center gap-3 border-b border-line bg-surface px-5 pb-3 pt-4">
         <BackLink href="/home" />
         <h1 className="font-display text-xl font-semibold">Checkout</h1>
       </header>
 
       {ready && rows.length === 0 ? (
-        <div className="m-5 flex flex-col items-center gap-3 rounded-2xl border border-line bg-white p-8 text-center">
+        <div className="m-5 flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-8 text-center">
           <span className="font-semibold">Your cart is empty</span>
-          <Link href="/home" className="tap rounded-xl bg-amber px-5 py-3 text-sm font-bold">Start shopping</Link>
+          <Link href="/home" className="tap rounded-xl bg-gold px-5 py-3 text-sm font-bold">Start shopping</Link>
         </div>
       ) : (
         <div className="stagger flex flex-col gap-3 px-5 pt-3.5">
-          <div className="rounded-2xl border border-line bg-white px-3.5 py-1">
+          <div className="rounded-2xl border border-line bg-surface px-3.5 py-1">
             {rows.map(({ line, product }, i) => (
-              <div key={product.id} className={`flex flex-col gap-2 py-2.5 ${i < rows.length - 1 ? "border-b border-gray-100" : ""}`}>
+              <div key={product.id} className={`flex flex-col gap-2 py-2.5 ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
                 <div className="flex items-center gap-3">
                   <ProductImage product={product} className="h-[52px] w-[52px] flex-none" size={34} />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -101,7 +101,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
                   </div>
                   {product.installAed ? (
                     <label className="flex items-center gap-2 text-xs">
-                      <input type="checkbox" checked={line.install} onChange={() => toggleInstall(product.id)} className="h-4 w-4 accent-ink" />
+                      <input type="checkbox" checked={line.install} onChange={() => toggleInstall(product.id)} className="h-4 w-4 accent-gold" />
                       Installation +{formatAed(product.installAed)}
                     </label>
                   ) : null}
@@ -118,7 +118,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
                 role="radio"
                 aria-checked={delivery === k}
                 onClick={() => setDelivery(k)}
-                className={`tap flex flex-col gap-0.5 rounded-[14px] bg-white px-2 py-2.5 text-left ${delivery === k ? "border-2 border-ink" : "border border-line"}`}
+                className={`tap flex flex-col gap-0.5 rounded-[14px] bg-surface px-2 py-2.5 text-left ${delivery === k ? "border-2 border-gold" : "border border-line"}`}
               >
                 <span className="text-[13px] font-bold">{DELIVERY[k].label}</span>
                 <span className="text-xs text-muted">{DELIVERY[k].note}</span>
@@ -137,22 +137,22 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
                       role="radio"
                       aria-checked={addressId === a.id}
                       onClick={() => setAddressId(a.id)}
-                      className={`tap flex flex-col rounded-[14px] bg-white px-3.5 py-3 text-left ${addressId === a.id ? "border-2 border-ink" : "border border-line"}`}
+                      className={`tap flex flex-col rounded-[14px] bg-surface px-3.5 py-3 text-left ${addressId === a.id ? "border-2 border-gold" : "border border-line"}`}
                     >
                       <span className="text-[13px] font-semibold">{a.label} · {a.line}</span>
                       <span className="text-xs text-muted">{a.area}, {a.emirate}</span>
                     </button>
                   ))}
-                  <button onClick={() => setAddressId("")} className={`tap rounded-[14px] px-3.5 py-3 text-left text-[13px] font-semibold ${addressId === "" ? "border-2 border-ink bg-white" : "border border-dashed border-line"}`}>
+                  <button onClick={() => setAddressId("")} className={`tap rounded-[14px] px-3.5 py-3 text-left text-[13px] font-semibold ${addressId === "" ? "border-2 border-gold bg-surface" : "border border-dashed border-line"}`}>
                     + New address
                   </button>
                 </div>
               )}
               {addressId === "" && (
-                <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-white p-3.5">
+                <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface p-3.5">
                   <label className="flex flex-col gap-1 text-xs font-semibold">
                     Emirate
-                    <select value={newAddr.emirate} onChange={(e) => setNewAddr({ ...newAddr, emirate: e.target.value })} className="h-11 rounded-[10px] border border-line bg-white px-2.5 font-normal">
+                    <select value={newAddr.emirate} onChange={(e) => setNewAddr({ ...newAddr, emirate: e.target.value })} className="h-11 rounded-[10px] border border-line bg-surface px-2.5 font-normal">
                       {EMIRATES.map((e) => <option key={e}>{e}</option>)}
                     </select>
                   </label>
@@ -177,7 +177,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
                 role="radio"
                 aria-checked={payment === k}
                 onClick={() => setPayment(k)}
-                className={`tap h-12 rounded-xl bg-white text-[13px] ${payment === k ? "border-2 border-ink font-bold" : "border border-line font-semibold"}`}
+                className={`tap h-12 rounded-xl bg-surface text-[13px] ${payment === k ? "border-2 border-gold font-bold" : "border border-line font-semibold"}`}
               >
                 {PAYMENT[k]}
               </button>
@@ -190,24 +190,24 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
             <div className="flex justify-between"><span className="text-muted">Includes VAT 5%</span><span>{formatAed(vatIncluded(total))}</span></div>
           </div>
           {payment !== "cod" && (
-            <p className="rounded-xl bg-amber-soft px-3 py-2.5 text-xs text-amber-900">Online payment is being set up — your order is saved and the seller will confirm payment with you.</p>
+            <p className="rounded-xl bg-gold-soft px-3 py-2.5 text-xs text-gold-text">Online payment is being set up — your order is saved and the seller will confirm payment with you.</p>
           )}
-          {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-800">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-red-500/10 px-3 py-2.5 text-sm text-red-300">{error}</p>}
         </div>
       )}
 
       {rows.length > 0 && (
-        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-white safe-bottom fill-below px-5 pt-3">
+        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-surface safe-bottom fill-below px-5 pt-3">
           <div className="flex flex-col">
             <span className="text-xs text-muted">Total</span>
             <span className="text-xl font-bold">{formatAed(total)}</span>
           </div>
           {loggedIn ? (
-            <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-amber text-[15px] font-bold text-ink disabled:opacity-60">
+            <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-ink disabled:opacity-60">
               {placing ? "Placing…" : "Place order"}
             </button>
           ) : (
-            <Link href="/login?next=/cart" className="tap flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-ink text-[15px] font-bold text-white">
+            <Link href="/login?next=/cart" className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ink">
               Log in to place order
             </Link>
           )}

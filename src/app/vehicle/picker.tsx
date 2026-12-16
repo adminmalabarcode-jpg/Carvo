@@ -13,7 +13,7 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`tap h-11 flex-none rounded-xl px-4 text-sm ${on ? "border-2 border-ink bg-ink font-semibold text-white" : "border border-line bg-white"}`}
+      className={`tap h-11 flex-none rounded-xl px-4 text-sm ${on ? "border-2 border-gold bg-gold font-semibold text-ink" : "border border-line bg-surface"}`}
     >
       {children}
     </button>
@@ -67,18 +67,18 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
 
       <div className="grid grid-cols-4 gap-1.5 px-5 pt-3.5" aria-label={`Step ${step} of 4`}>
         {[1, 2, 3, 4].map((i) => (
-          <span key={i} className={`h-1 rounded-sm transition-colors duration-500 ${i < step ? "bg-ink" : i === step ? "bg-amber" : "bg-line"}`} />
+          <span key={i} className={`h-1 rounded-sm transition-colors duration-500 ${i < step ? "bg-gold/60" : i === step ? "bg-gold" : "bg-line"}`} />
         ))}
       </div>
 
       <div className="stagger flex flex-col gap-3.5 px-5 pt-3.5">
-        <div className="flex items-center gap-3.5 overflow-hidden rounded-[20px] bg-ink px-[18px] py-3.5 text-white">
+        <div className="flex items-center gap-3.5 overflow-hidden rounded-[20px] border border-line bg-surface-2 px-[18px] py-3.5 text-white">
           <div className="flex-none pt-1">
             {/* re-key so the drawing replays whenever the choice changes */}
             <CarDrawing key={`${modelId}-${year}`} width={150} label={label || "Your vehicle"} />
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs text-[#a7b0be]">Your car</span>
+            <span className="text-xs text-[#9c988e]">Your car</span>
             <span className="font-display text-[17px] font-semibold leading-tight">{label || "Pick make, model and year"}</span>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
             <select
               value={vehicleId}
               onChange={(e) => setVehicleId(e.target.value)}
-              className="h-[52px] rounded-[14px] border border-line bg-white px-3.5 text-[15px]"
+              className="h-[52px] rounded-[14px] border border-line bg-surface px-3.5 text-[15px]"
             >
               {variants.map((v) => (
                 <option key={v.id} value={v.id}>{v.variant}</option>
@@ -137,12 +137,12 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
         )}
       </div>
 
-      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-white safe-bottom fill-below px-5 pt-3">
+      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface safe-bottom fill-below px-5 pt-3">
         <button
           type="button"
           disabled={!vehicleId || saving}
           onClick={save}
-          className="tap flex h-[52px] w-full items-center justify-center rounded-[14px] bg-amber text-[15px] font-bold text-ink disabled:opacity-40"
+          className="tap flex h-[52px] w-full items-center justify-center rounded-full bg-gold text-[15px] font-bold text-ink disabled:opacity-40"
         >
           {saving ? "Saving…" : "Save vehicle & start shopping"}
         </button>

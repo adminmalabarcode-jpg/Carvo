@@ -16,7 +16,7 @@ export function LogoutButton() {
         router.replace("/home");
         router.refresh();
       }}
-      className="tap h-12 rounded-[14px] border border-line bg-white text-sm font-semibold text-red-700 disabled:opacity-60"
+      className="tap h-12 rounded-[14px] border border-line bg-surface text-sm font-semibold text-red-400 disabled:opacity-60"
     >
       {busy ? "Logging out…" : "Log out"}
     </button>

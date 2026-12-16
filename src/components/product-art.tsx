@@ -38,12 +38,12 @@ const ART: Record<string, React.ReactNode> = {
 };
 
 const TINTS: Record<string, [string, string]> = {
-  electronics: ["#FEF3C7", "#92400E"],
-  interior: ["#E0F2FE", "#075985"],
-  lighting: ["#FEF9C3", "#854D0E"],
-  "car-care": ["#DCFCE7", "#166534"],
-  exterior: ["#EDE9FE", "#5B21B6"],
-  maintenance: ["#FFE4E6", "#9F1239"],
+  electronics: ["#1d1a12", "#D6B36A"],
+  interior: ["#121a20", "#9cc5dd"],
+  lighting: ["#1e1b10", "#e9cf8e"],
+  "car-care": ["#111b15", "#8fd1a6"],
+  exterior: ["#18141f", "#c3b0ea"],
+  maintenance: ["#1f1316", "#e7a3b0"],
 };
 
 export function ProductArt({ art, category, size = 64, className = "" }: { art?: string; category: string; size?: number; className?: string }) {

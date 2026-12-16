@@ -29,21 +29,21 @@ export default async function AccountPage() {
       <h1 className="mb-4 font-display text-2xl font-semibold">Account</h1>
       <div className="stagger flex flex-col gap-3">
         {user ? (
-          <div className="flex items-center gap-3 rounded-2xl bg-ink px-4 py-4 text-white">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-2"><IconUser color="#FCD34D" /></span>
+          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-4 text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-2"><IconUser color="#D6B36A" /></span>
             <div className="flex flex-col">
-              <span className="text-xs text-[#a7b0be]">Logged in as</span>
+              <span className="text-xs text-[#9c988e]">Logged in as</span>
               <span className="font-semibold">{prettyPhone(user.phone)}</span>
             </div>
           </div>
         ) : (
-          <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-[14px] bg-ink text-sm font-semibold text-white">
+          <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-full bg-fg text-sm font-semibold text-ink">
             Log in with mobile number
           </Link>
         )}
-        <div className="rounded-2xl border border-line bg-white">
+        <div className="rounded-2xl border border-line bg-surface">
           {rows.map(([k, v, href], i) => (
-            <Link key={k} href={href} className={`flex justify-between px-4 py-3.5 text-sm ${i < rows.length - 1 ? "border-b border-gray-100" : ""}`}>
+            <Link key={k} href={href} className={`flex justify-between px-4 py-3.5 text-sm ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
               <span className="font-semibold">{k}</span>
               <span className="text-muted">{v}</span>
             </Link>

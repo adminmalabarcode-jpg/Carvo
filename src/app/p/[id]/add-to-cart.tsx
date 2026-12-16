@@ -15,8 +15,8 @@ export function AddToCart({ productId, price, installAed, inStock }: { productId
   return (
     <>
       {installAed ? (
-        <label className="mx-5 mt-3.5 flex items-center gap-3 rounded-[14px] border border-line bg-white px-3.5 py-3">
-          <input type="checkbox" checked={install} onChange={(e) => setInstall(e.target.checked)} className="h-5 w-5 accent-ink" />
+        <label className="mx-5 mt-3.5 flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-3">
+          <input type="checkbox" checked={install} onChange={(e) => setInstall(e.target.checked)} className="h-5 w-5 accent-gold" />
           <span className="flex flex-1 flex-col">
             <span className="text-sm font-semibold">Add installation</span>
             <span className="text-xs text-muted">Fitted at the seller&apos;s shop</span>
@@ -25,11 +25,11 @@ export function AddToCart({ productId, price, installAed, inStock }: { productId
         </label>
       ) : null}
 
-      <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-line bg-white safe-bottom fill-below px-5 pt-3">
+      <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-line bg-surface safe-bottom fill-below px-5 pt-3">
         {added ? (
           <>
-            <span className="page flex-1 text-sm font-semibold text-emerald-700">✓ Added to cart</span>
-            <Link href="/cart" className="tap page flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-ink text-[15px] font-bold text-white">
+            <span className="page flex-1 text-sm font-semibold text-emerald-400">✓ Added to cart</span>
+            <Link href="/cart" className="tap page flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ink">
               Go to cart
             </Link>
           </>
@@ -46,7 +46,7 @@ export function AddToCart({ productId, price, installAed, inStock }: { productId
                 add(productId, qty, install);
                 setAdded(true);
               }}
-              className="tap flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-amber text-[15px] font-bold text-ink disabled:opacity-40"
+              className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-ink disabled:opacity-40"
             >
               {inStock ? `Add to cart · ${formatAed(total)}` : "Out of stock"}
             </button>

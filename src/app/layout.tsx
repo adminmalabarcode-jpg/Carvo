@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1220",
+  themeColor: "#070708",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CartProvider>
           {/* dark strip behind the phone's status bar (time, battery) so page content never sits under it */}
           <div aria-hidden="true" className="safe-top-strip fixed inset-x-0 top-0 z-40 bg-ink" />
-          <div className="safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_#e5e7eb]">{children}</div>
+          <div className="safe-top mx-auto min-h-dvh max-w-[480px] shadow-[0_0_0_1px_#1d1e22]">{children}</div>
         </CartProvider>
         <Splash />
       </body>
