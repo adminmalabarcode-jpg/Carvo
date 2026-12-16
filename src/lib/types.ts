@@ -29,6 +29,7 @@ export type Product = {
   sellerId: string;
   categorySlug: string;
   subcategory: string;
+  art?: string; // illustration key for the product picture
   name: string;
   sku: string;
   priceAed: number;

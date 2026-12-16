@@ -8,10 +8,10 @@ export const VEHICLE_COOKIE = "souqauto_vehicle";
 type ProductRow = {
   id: string; seller_id: string; category_slug: string; subcategory: string; name: string; sku: string;
   description: string; price_aed: number; compare_at_aed: number | null; install_aed: number | null; stock: number;
-  universal_fit: boolean; rating: number; review_count: number;
+  universal_fit: boolean; rating: number; review_count: number; art: string | null;
 };
 const PRODUCT_COLS =
-  "id, seller_id, category_slug, subcategory, name, sku, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, rating, review_count";
+  "id, seller_id, category_slug, subcategory, name, sku, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, rating, review_count, art";
 
 function db() {
   return publicClient();
@@ -27,7 +27,7 @@ function fail(what: string, error: { message: string } | null): never {
  */
 function toProduct(r: ProductRow, fitsVehicle: Set<string>, hasVerified: Set<string>, vehicleId?: string | null): Product {
   return {
-    id: r.id, sellerId: r.seller_id, categorySlug: r.category_slug, subcategory: r.subcategory, name: r.name, sku: r.sku,
+    id: r.id, sellerId: r.seller_id, categorySlug: r.category_slug, subcategory: r.subcategory, art: r.art ?? undefined, name: r.name, sku: r.sku,
     description: r.description, priceAed: Number(r.price_aed), compareAtAed: r.compare_at_aed ?? undefined,
     installAed: r.install_aed ?? undefined, stock: r.stock, rating: Number(r.rating), reviews: r.review_count,
     fitment: r.universal_fit
@@ -42,12 +42,16 @@ async function attachFitment(rows: ProductRow[], vehicleId?: string | null): Pro
   const fits = new Set<string>();
   const verified = new Set<string>();
   if (ids.length) {
-    const { data, error } = await c.from("product_fitments").select("product_id, vehicle_id").eq("verified", true).in("product_id", ids);
-    if (error) fail("fitment", error);
-    for (const f of data ?? []) {
-      verified.add(f.product_id);
-      if (f.vehicle_id === vehicleId) fits.add(f.product_id);
-    }
+    const [counts, mine] = await Promise.all([
+      c.from("product_fit_counts").select("product_id, verified_count").in("product_id", ids),
+      vehicleId
+        ? c.from("product_fitments").select("product_id").eq("verified", true).eq("vehicle_id", vehicleId).in("product_id", ids)
+        : Promise.resolve({ data: [] as { product_id: string }[], error: null }),
+    ]);
+    if (counts.error) fail("fitment", counts.error);
+    if (mine.error) fail("fitment", mine.error);
+    for (const r of counts.data ?? []) if (Number(r.verified_count) > 0) verified.add(r.product_id);
+    for (const r of mine.data ?? []) fits.add(r.product_id);
   }
   return rows.map((r) => toProduct(r, fits, verified, vehicleId));
 }

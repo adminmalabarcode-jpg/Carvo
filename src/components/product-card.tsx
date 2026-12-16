@@ -2,6 +2,7 @@ import Link from "next/link";
 import { fitStatus, formatAed } from "@/lib/catalog";
 import type { Product, Seller } from "@/lib/types";
 import { IconCheck } from "./icons";
+import { ProductArt } from "./product-art";
 
 export function FitBadge({ product, vehicleId }: { product: Product; vehicleId?: string | null }) {
   const s = fitStatus(product, vehicleId);
@@ -18,24 +19,15 @@ export function FitBadge({ product, vehicleId }: { product: Product; vehicleId?:
   return <span className="self-start rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-text">Check fit</span>;
 }
 
-/** Placeholder until sellers upload photos: a tinted panel with the product's initial. */
-export function ProductImage({ product, className = "" }: { product: Product; className?: string }) {
-  const hue = [...product.id].reduce((h, c) => h + c.charCodeAt(0), 0) % 360;
-  return (
-    <div
-      aria-hidden="true"
-      className={`flex items-center justify-center rounded-xl font-display text-2xl font-semibold ${className}`}
-      style={{ background: `hsl(${hue} 30% 93%)`, color: `hsl(${hue} 25% 40%)` }}
-    >
-      {product.subcategory}
-    </div>
-  );
+/** Product picture: the illustration for its type until sellers upload photos. */
+export function ProductImage({ product, className = "", size = 64 }: { product: Product; className?: string; size?: number }) {
+  return <ProductArt art={product.art} category={product.categorySlug} size={size} className={className} />;
 }
 
 export function ProductCard({ product, seller, vehicleId }: { product: Product; seller?: Seller | null; vehicleId?: string | null }) {
   return (
     <Link href={`/p/${product.id}`} className="tap flex flex-col gap-1.5 rounded-2xl border border-line bg-white p-2.5">
-      <ProductImage product={product} className="h-[120px] text-sm" />
+      <ProductImage product={product} className="h-[120px]" size={72} />
       <FitBadge product={product} vehicleId={vehicleId} />
       <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{product.name}</span>
       {seller && (

@@ -19,7 +19,7 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
   return (
     <main className="page pb-28">
       <div className="relative">
-        <ProductImage product={product} className="h-[300px] rounded-none text-3xl" />
+        <ProductImage product={product} className="h-[300px] rounded-none" size={150} />
         <div className="absolute left-4 top-4"><BackLink href={`/c/${product.categorySlug}`} /></div>
         <button aria-label="Save to wishlist" className="tap absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-[14px] bg-white">
           <IconHeart />

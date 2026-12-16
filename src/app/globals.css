@@ -62,16 +62,28 @@ body {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .draw { stroke-dashoffset: 0; }
   .fade-late { opacity: 1; }
-  .splash { display: none; }
+  .intro-logo, .intro-tag { opacity: 1; transform: none; }
+  .intro-car { transform: translateX(calc(50vw - 85px)); }
 }
 
-/* ---------- launch screen ---------- */
-@keyframes splashout { to { opacity: 0; visibility: hidden; } }
-@keyframes splashcar { from { transform: translateX(-100px); } to { transform: translateX(240px); } }
-@keyframes splashlogo { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
-.splash { animation: splashout 0.45s ease 1.25s forwards; pointer-events: none; }
-.splash-logo { animation: splashlogo 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.splash-car { animation: splashcar 1.4s cubic-bezier(0.45, 0, 0.2, 1) both; }
+/* ---------- launch intro (components/splash.tsx) ---------- */
+@keyframes introcar {
+  0% { transform: translateX(-200px); }
+  38% { transform: translateX(calc(50vw - 85px)); }
+  62% { transform: translateX(calc(50vw - 85px)); }
+  100% { transform: translateX(calc(100vw + 40px)); }
+}
+@keyframes introlog { 0%, 30% { opacity: 0; transform: translateY(16px) scale(0.9); } 55% { opacity: 1; transform: none; } 100% { opacity: 1; } }
+@keyframes introtag { 0%, 50% { opacity: 0; } 70%, 100% { opacity: 1; } }
+@keyframes introspeed { 0%, 60% { opacity: 0; } 70%, 100% { opacity: 1; } }
+@keyframes introcity { to { transform: translateX(-40%); } }
+@keyframes introglow { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.intro-car { left: 0; animation: introcar 2.4s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.intro-logo { margin-top: -18vh; animation: introlog 2.4s ease both; }
+.intro-tag { animation: introtag 2.4s ease both; }
+.intro-speed { animation: introspeed 2.4s ease both; }
+.intro-city { animation: introcity 6s linear both; }
+.intro-glow { animation: introglow 1.6s ease both; }
 
 /* ---------- app shell ---------- */
 html, body { overscroll-behavior-y: none; }

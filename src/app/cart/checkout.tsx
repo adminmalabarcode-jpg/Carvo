@@ -86,7 +86,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
             {rows.map(({ line, product }, i) => (
               <div key={product.id} className={`flex flex-col gap-2 py-2.5 ${i < rows.length - 1 ? "border-b border-gray-100" : ""}`}>
                 <div className="flex items-center gap-3">
-                  <ProductImage product={product} className="h-[52px] w-[52px] flex-none text-[9px]" />
+                  <ProductImage product={product} className="h-[52px] w-[52px] flex-none" size={34} />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="line-clamp-2 text-[13px] font-semibold">{product.name}</span>
                     <span className="text-xs text-muted">{sellers.find((s) => s.id === product.sellerId)?.name}</span>
