@@ -40,9 +40,12 @@ export default async function SellerProducts(props: PageProps<"/seller/products"
         title="Products"
         sub={limit ? `${all.length} of ${limit} on your ${plan?.name} plan` : `${all.length} products`}
         action={
+          <span className="flex gap-2">
+          <Link href="/seller/products/import" className="tap flex h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold">Import</Link>
           <Link href="/seller/products/new" className="tap flex h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-bold">
             <IconPlus size={18} /> <span className="hidden sm:inline">Add product</span><span className="sm:hidden">Add</span>
           </Link>
+          </span>
         }
       />
 

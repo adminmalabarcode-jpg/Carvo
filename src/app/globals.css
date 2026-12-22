@@ -168,3 +168,6 @@ html:has(main.scheme-dark), html:has(main.scheme-dark) body { background: #07070
 nav, button { -webkit-user-select: none; user-select: none; }
 /* 16px inputs stop iOS Safari from zooming in on focus */
 input, select, textarea { font-size: 16px !important; }
+
+/* grid cells may shrink below their longest unbroken line (truncated titles stay inside the card) */
+.grid > * { min-width: 0; }

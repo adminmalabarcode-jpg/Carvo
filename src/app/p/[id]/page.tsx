@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { IconCheckCircle, IconHeart } from "@/components/icons";
 import { ProductImage } from "@/components/product-card";
 import { BackLink } from "@/components/ui";
-import { describeVehicle, fitStatus, formatAed, getCategory, getProduct, getSeller, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
+import { Stars } from "@/components/stars";
+import { describeVehicle, fitStatus, formatAed, getCategory, getProduct, getReviews, getSeller, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
 import { AddToCart } from "./add-to-cart";
 
 export default async function ProductPage(props: PageProps<"/p/[id]">) {
@@ -12,7 +13,7 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
   const vehicle = await getVehicle(jar.get(VEHICLE_COOKIE)?.value);
   const product = await getProduct(id, vehicle?.id);
   if (!product) notFound();
-  const [seller, category] = await Promise.all([getSeller(product.sellerId), getCategory(product.categorySlug)]);
+  const [seller, category, reviews] = await Promise.all([getSeller(product.sellerId), getCategory(product.categorySlug), getReviews(product.id)]);
   const fit = fitStatus(product, vehicle?.id);
   const label = vehicle ? await describeVehicle(vehicle) : null;
 
@@ -33,7 +34,11 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
           <div className="flex items-baseline gap-2.5">
             <span className="font-display text-[26px] font-semibold text-gold-text">{formatAed(product.priceAed)}</span>
             {product.compareAtAed && <span className="text-sm text-muted line-through">{formatAed(product.compareAtAed)}</span>}
-            <span className="text-[13px] text-muted">★ {product.rating} ({product.reviews})</span>
+            {product.reviews > 0 ? (
+              <a href="#reviews" className="flex items-center gap-1 text-[13px] text-muted"><Stars value={product.rating} size={13} /> {product.rating} ({product.reviews})</a>
+            ) : (
+              <span className="text-[13px] text-muted">No reviews yet</span>
+            )}
           </div>
         </div>
 
@@ -79,6 +84,31 @@ export default async function ProductPage(props: PageProps<"/p/[id]">) {
         )}
 
         <p className="text-sm leading-relaxed text-fg/80">{product.description}</p>
+
+        <section id="reviews" className="flex scroll-mt-6 flex-col gap-3 pt-2">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-display text-lg font-semibold">Reviews</h2>
+            {product.reviews > 0 && (
+              <span className="flex items-center gap-1.5 text-sm"><Stars value={product.rating} /> <b>{product.rating}</b> <span className="text-muted">· {product.reviews}</span></span>
+            )}
+          </div>
+          {reviews.length === 0 ? (
+            <p className="rounded-[14px] border border-dashed border-line px-4 py-5 text-center text-sm text-muted">
+              No written reviews yet. Customers can review after delivery.
+            </p>
+          ) : (
+            reviews.map((r) => (
+              <article key={r.id} className="flex flex-col gap-1.5 rounded-[14px] border border-line bg-surface p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm font-semibold">{r.author ?? "Customer"} <Stars value={r.rating} size={12} /></span>
+                  <span className="text-[11px] text-muted">{new Date(r.created_at).toLocaleDateString("en-AE", { day: "numeric", month: "short", year: "numeric" })}</span>
+                </div>
+                {r.comment && <p className="text-[13px] leading-relaxed text-fg/80">{r.comment}</p>}
+                <span className="text-[11px] text-ok">Verified purchase</span>
+              </article>
+            ))
+          )}
+        </section>
       </div>
 
       <AddToCart productId={product.id} price={product.priceAed} installAed={product.installAed} inStock={product.stock > 0} />

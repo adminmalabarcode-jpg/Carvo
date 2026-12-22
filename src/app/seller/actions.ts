@@ -239,3 +239,100 @@ export async function registerShop(input: Omit<ShopInput, "shopId" | "licenceExp
   }
   redirect("/seller?welcome=1");
 }
+
+// ---------- bulk import (seller panel and super admin)
+
+export type ImportResult = Result & { created?: number; updated?: number; skipped?: string[]; unknownFits?: string[] };
+
+/**
+ * Saves a batch of checked rows for one shop. Rows are matched by SKU: an existing product gets the
+ * new price, stock and details (and stays live if it was live); a new SKU becomes a new product.
+ * New products from a seller wait for review; the marketplace admin's imports go live straight away.
+ */
+export async function importProducts(shopId: string, rows: import("@/lib/import").ImportRow[]): Promise<ImportResult> {
+  if (!Array.isArray(rows) || rows.length === 0) return { error: "No rows to import." };
+  if (rows.length > 500) return { error: "Send at most 500 rows at a time." };
+  try {
+    const c = await db();
+    const { data: auth } = await c.auth.getUser();
+    const { data: me } = await c.from("profiles").select("role").eq("id", auth.user!.id).maybeSingle();
+    const admin = me?.role === "super_admin";
+    const { data: shop } = await c.from("sellers").select("id").eq("id", shopId).maybeSingle();
+    if (!shop) return { error: "Shop not found, or you don't have access to it." };
+
+    // check again on the server: never trust what the browser sends
+    const { data: cats } = await c.from("categories").select("slug");
+    const slugs = new Set((cats ?? []).map((x) => x.slug));
+    const skipped: string[] = [];
+    const good = rows.filter((r) => {
+      const ok = typeof r.name === "string" && r.name.trim().length >= 3 && typeof r.sku === "string" && r.sku.trim() !== ""
+        && Number(r.price) > 0 && Number.isInteger(Number(r.stock)) && Number(r.stock) >= 0 && slugs.has(r.category)
+        && (r.compareAt == null || Number(r.compareAt) > Number(r.price));
+      if (!ok) skipped.push(`row ${r.line}`);
+      return ok;
+    });
+
+    const skus = good.map((r) => r.sku.trim().toUpperCase());
+    const { data: existing } = await c.from("products").select("id, sku").eq("seller_id", shopId).in("sku", skus);
+    const bySku = new Map((existing ?? []).map((p) => [p.sku, p.id]));
+    const base = (r: (typeof good)[number]) => ({
+      seller_id: shopId,
+      sku: r.sku.trim().toUpperCase(),
+      name: r.name.trim().slice(0, 120),
+      category_slug: r.category,
+      subcategory: (r.subcategory ?? "").slice(0, 40),
+      description: (r.description ?? "").slice(0, 2000),
+      price_aed: Number(r.price),
+      compare_at_aed: r.compareAt == null ? null : Number(r.compareAt),
+      install_aed: r.install == null ? null : Number(r.install),
+      stock: Number(r.stock),
+      universal_fit: !!r.universal,
+    });
+    const withImages = (r: (typeof good)[number], row: ReturnType<typeof base>) =>
+      Array.isArray(r.images) && r.images.length ? { ...row, images: r.images.filter((u) => /^https:\/\//i.test(u)).slice(0, 8) } : row;
+
+    const updates = good.filter((r) => bySku.has(r.sku.trim().toUpperCase())).map((r) => withImages(r, base(r)));
+    const inserts = good
+      .filter((r) => !bySku.has(r.sku.trim().toUpperCase()))
+      .map((r) => ({ ...withImages(r, base(r)), status: admin ? "active" : "pending_review" }));
+
+    if (updates.length) {
+      // existing products: status is left out, so live products stay live
+      const { error } = await c.from("products").upsert(updates, { onConflict: "seller_id,sku" });
+      if (error) return { error: say(error.message) };
+    }
+    let created: { id: string; sku: string }[] = [];
+    if (inserts.length) {
+      const { data, error } = await c.from("products").insert(inserts).select("id, sku");
+      if (error) return { error: say(error.message) };
+      created = data ?? [];
+    }
+
+    // cars it fits: added to what's already listed, never removed here
+    const unknownFits: string[] = [];
+    const withFits = good.filter((r) => !r.universal && r.fits?.trim());
+    if (withFits.length) {
+      const { parseFits } = await import("@/lib/import");
+      const { getMakes, getModels, getVehicles } = await import("@/lib/catalog");
+      const [makes, models, vehicles] = await Promise.all([getMakes(), getModels(), getVehicles()]);
+      const idOf = new Map([...bySku, ...created.map((p) => [p.sku, p.id] as const)]);
+      const links: { product_id: string; vehicle_id: string; verified: boolean }[] = [];
+      for (const r of withFits) {
+        const pid = idOf.get(r.sku.trim().toUpperCase());
+        if (!pid) continue;
+        const { ids, unknown } = parseFits(r.fits, makes, models, vehicles);
+        unknown.forEach((u) => unknownFits.push(`row ${r.line}: ${u}`));
+        ids.forEach((vehicle_id) => links.push({ product_id: pid, vehicle_id, verified: admin }));
+      }
+      for (let i = 0; i < links.length; i += 500) {
+        const { error } = await c.from("product_fitments").upsert(links.slice(i, i + 500), { onConflict: "product_id,vehicle_id", ignoreDuplicates: true });
+        if (error) return { error: say(error.message) };
+      }
+    }
+
+    revalidatePath("/seller/products");
+    return { ok: "Imported", created: inserts.length, updated: updates.length, skipped, unknownFits: unknownFits.slice(0, 20) };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}

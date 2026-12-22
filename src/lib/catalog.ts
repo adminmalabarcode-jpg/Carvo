@@ -188,3 +188,19 @@ export async function getSeller(id: string) {
 }
 
 export { formatAed } from "./format";
+
+export type Review = { id: string; author: string | null; rating: number; comment: string | null; created_at: string };
+
+/** Latest visible customer reviews for a product (none in offline sample mode). */
+export async function getReviews(productId: string, limit = 10): Promise<Review[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("product_reviews")
+    .select("id, author, rating, comment, created_at")
+    .eq("product_id", productId)
+    .eq("status", "visible")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  return (data ?? []) as Review[];
+}

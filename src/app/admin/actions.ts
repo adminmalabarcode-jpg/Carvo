@@ -121,3 +121,79 @@ export async function setPayoutStatus(id: string, status: "paid" | "on_hold" | "
     return { ok: "Payout updated" };
   });
 }
+
+// ---------- create a shop
+
+export type NewShopInput = {
+  name: string; emirate: string; phone: string; email: string; licence: string; licenceExpiry: string; vatTrn: string;
+  planId: string; commission: string; live: boolean; ownerPhone: string; installation: boolean; categories: string[];
+};
+
+/** The super admin opens a shop for a business. The owner's mobile number links their login to it. */
+export async function createShop(i: NewShopInput): Promise<Result & { id?: string }> {
+  const { EMIRATES } = await import("@/lib/orders");
+  if (i.name.trim().length < 3) return { error: "Enter the shop name." };
+  if (!EMIRATES.includes(i.emirate)) return { error: "Choose the emirate." };
+  if (!i.licence.trim()) return { error: "Enter the trade licence number." };
+  const owner = i.ownerPhone.replace(/\D/g, "");
+  const ownerE164 = owner.startsWith("971") ? owner : owner.startsWith("0") ? `971${owner.slice(1)}` : owner ? `971${owner}` : "";
+  if (ownerE164 && !/^9715\d{8}$/.test(ownerE164)) return { error: "Owner mobile should be a UAE mobile, e.g. 050 123 4567." };
+  if (i.vatTrn && !/^\d{15}$/.test(i.vatTrn.replace(/\s/g, ""))) return { error: "A UAE VAT TRN has 15 digits." };
+  const pct = i.commission.trim() === "" ? null : Number(i.commission);
+  if (pct !== null && (!(pct >= 0) || pct > 50)) return { error: "Commission must be between 0 and 50%." };
+
+  let id: string | undefined;
+  const r = await run(async (c) => {
+    const base = i.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "shop";
+    let candidate = base;
+    for (let n = 1; ; n++) {
+      const { data } = await c.from("sellers").select("id").eq("id", candidate).maybeSingle();
+      if (!data) break;
+      candidate = `${base.slice(0, 36)}-${n}`;
+    }
+    const initials = i.name.trim().split(/\s+/).map((w) => w[0]).join("").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+    const { error } = await c.from("sellers").insert({
+      id: candidate,
+      name: i.name.trim(),
+      emirate: i.emirate,
+      phone: i.phone.trim() || null,
+      email: i.email.trim() || null,
+      trade_licence_no: i.licence.trim(),
+      licence_expiry: i.licenceExpiry || null,
+      vat_trn: i.vatTrn.replace(/\s/g, "") || null,
+      initials: initials || null,
+      status: i.live ? "active" : "pending",
+      approved_at: i.live ? new Date().toISOString() : null,
+      plan_id: i.planId,
+      commission_pct: pct,
+      offers_installation: i.installation,
+      categories: i.categories,
+      invite_phone: ownerE164 || null,
+    });
+    if (error) return { error: error.message };
+    id = candidate;
+    return { ok: "Shop created" };
+  });
+  return { ...r, id };
+}
+
+export async function setInvitePhone(shopId: string, phone: string): Promise<Result> {
+  const d = phone.replace(/\D/g, "");
+  const e164 = d.startsWith("971") ? d : d.startsWith("0") ? `971${d.slice(1)}` : d ? `971${d}` : "";
+  if (e164 && !/^9715\d{8}$/.test(e164)) return { error: "Use a UAE mobile, e.g. 050 123 4567." };
+  return run(async (c) => {
+    const { error } = await c.from("sellers").update({ invite_phone: e164 || null }).eq("id", shopId);
+    if (error) return { error: error.message };
+    return { ok: e164 ? "Owner number saved. They get access when they log in with it." : "Invite removed" };
+  });
+}
+
+// ---------- customer reviews
+
+export async function setReviewStatus(id: string, status: "visible" | "hidden"): Promise<Result> {
+  return run(async (c) => {
+    const { error } = await c.from("product_reviews").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (error) return { error: error.message };
+    return { ok: status === "hidden" ? "Hidden from customers" : "Visible again" };
+  });
+}

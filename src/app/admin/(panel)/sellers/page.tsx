@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconPlus } from "@/components/icons";
 import { Card, Empty, PageHead, Pill } from "@/components/seller/bits";
 import { IconSearch } from "@/components/icons";
 import { formatAed } from "@/lib/format";
@@ -32,7 +33,7 @@ export default async function Sellers(props: PageProps<"/admin/sellers">) {
 
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead title="Sellers" sub={`${sellers?.length ?? 0} shops`} />
+      <PageHead title="Sellers" sub={`${sellers?.length ?? 0} shops`} action={<Link href="/admin/sellers/new" className="tap flex h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-bold"><IconPlus size={18} /> Add shop</Link>} />
       <form className="flex h-12 items-center gap-2.5 rounded-full border border-line bg-surface px-4">
         <IconSearch color="var(--c-muted)" />
         {f !== "all" && <input type="hidden" name="f" value={f} />}

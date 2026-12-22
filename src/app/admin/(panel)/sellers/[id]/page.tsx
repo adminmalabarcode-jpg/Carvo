@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { InviteForm } from "@/components/admin/invite-form";
 import { Act } from "@/components/admin/act";
 import { PlanForm } from "@/components/admin/plan-form";
 import { Card, PageHead, Pill } from "@/components/seller/bits";
@@ -13,7 +15,7 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
   const { id } = await props.params;
   const { db } = await requireAdmin(`/admin/sellers/${id}`);
   const [{ data: s }, { data: plans }, { data: prods }, { data: ships }, { data: invoices }, { data: payouts }, { data: members }] = await Promise.all([
-    db.from("sellers").select(`${SHOP_COLS}, approved_at, created_at`).eq("id", id).maybeSingle(),
+    db.from("sellers").select(`${SHOP_COLS}, approved_at, created_at, invite_phone`).eq("id", id).maybeSingle(),
     db.from("seller_plans").select("id, name, monthly_fee_aed, commission_pct").order("sort"),
     db.from("products").select("id, name, status, stock, price_aed").eq("seller_id", id).order("status"),
     db.from("order_shipments").select("status, subtotal, commission_aed").eq("seller_id", id).limit(5000),
@@ -58,12 +60,15 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
               <dt className="text-muted">Sells</dt><dd>{shop.categories.join(", ") || "—"}</dd>
               <dt className="text-muted">Fitting</dt><dd>{shop.offers_installation ? "Yes, at the shop" : "No"}</dd>
               <dt className="text-muted">Team</dt>
-              <dd>{people.length ? people.map((p, i) => <span key={i} className="block">{p.profiles?.full_name ?? p.profiles?.phone ?? "—"} · {p.role}</span>) : "No login linked yet"}</dd>
+              <dd>{people.length ? people.map((p, i) => <span key={i} className="block">{p.profiles?.full_name ?? p.profiles?.phone ?? "—"} · {p.role}</span>) : <InviteForm id={id} phone={(shop as unknown as { invite_phone: string | null }).invite_phone ?? ""} />}</dd>
             </dl>
           </Card>
 
           <Card className="flex flex-col p-5">
-            <h2 className="mb-2 font-display text-lg font-semibold">Products ({prods?.length ?? 0})</h2>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-semibold">Products ({prods?.length ?? 0})</h2>
+              <Link href={`/admin/sellers/${id}/import`} className="tap flex h-9 items-center rounded-full border border-gold/50 px-3.5 text-[13px] font-semibold text-gold-text">Import from Excel</Link>
+            </div>
             {(prods ?? []).slice(0, 12).map((p) => {
               const ps = PRODUCT_STATUS[p.status] ?? { label: p.status, tone: "muted" as const };
               return (

@@ -5,6 +5,7 @@ import { BackLink } from "@/components/ui";
 import { getSellers } from "@/lib/catalog";
 import { formatAed } from "@/lib/format";
 import { myOrder } from "@/lib/my-orders";
+import { ReviewForm } from "../review-form";
 import { DELIVERY, PAYMENT, SHIPMENT_STEPS, stepIndex, type DeliveryOption, type PaymentOption } from "@/lib/orders";
 
 export default async function OrderPage(props: PageProps<"/orders/[id]">) {
@@ -84,6 +85,15 @@ export default async function OrderPage(props: PageProps<"/orders/[id]">) {
                   <li key={l.id} className="truncate">{l.qty} × {l.name}{l.install ? " + installation" : ""}</li>
                 ))}
               </ul>
+              {s.status === "delivered" && s.order_items.some((l) => l.product_id) && (
+                <div className="flex flex-col gap-2 border-t border-line pt-3">
+                  <span className="text-sm font-bold">Rate your items</span>
+                  {s.order_items.filter((l) => l.product_id).map((l) => {
+                    const mine = order.reviews.find((r) => r.order_item_id === l.id);
+                    return <ReviewForm key={l.id} itemId={l.id} name={l.name} initial={mine ? { rating: mine.rating, comment: mine.comment } : undefined} />;
+                  })}
+                </div>
+              )}
             </div>
           );
         })}

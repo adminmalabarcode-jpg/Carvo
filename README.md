@@ -40,6 +40,23 @@ them. The test number is the owner of **Al Noor Car Accessories** with demo orde
 Overview, Review (products, new shops, car fits), Sellers (approve, pause, plan & commission), Orders, and Billing
 (monthly plan invoices with `admin_create_invoices`, payouts of delivered orders with `admin_create_payouts`).
 
+## Product import (Excel / CSV)
+
+Seller panel → Products → **Import**, or Admin → Sellers → a shop → **Import from Excel**. Upload .xlsx or .csv,
+match the columns, check every row (problems shown in red and skipped), then import in batches of 200.
+Products are matched by SKU: an existing SKU gets the new price, stock and details. New products from a seller go to
+review; the admin's imports go live straight away. "Fits cars" reads text like `Toyota Hilux 2018-2026; Nissan Patrol`.
+
+## Shops created by the admin
+
+Admin → Sellers → **Add shop** sets up a business with plan, commission and the owner's mobile number. When the owner
+logs in with that number, the shop is linked to them (`claim_invited_shops`).
+
+## Customer reviews
+
+After delivery, customers rate each item (1–5 stars + comment) on the order page (`submit_review`). Product and shop
+ratings follow the visible reviews. Admin → Review → Customer reviews can hide a review.
+
 ## Roadmap (phase 1)
 
 1. Customer app ✅ — installable, splash screen, tab bar

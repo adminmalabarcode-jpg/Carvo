@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, Empty, PageHead, Pill } from "@/components/seller/bits";
 import { SalesChart } from "@/components/seller/sales-chart";
+import { Stars } from "@/components/stars";
 import { formatAed } from "@/lib/format";
 import { productPhoto } from "@/lib/images";
 import { orderStep, OPEN_STATUSES, requireShop, SHIPMENT_COLS, SHOP_STATUS, timeAgo, type ShipmentRow } from "@/lib/seller";
@@ -42,10 +43,12 @@ function summarise(rows: ShipmentRow[]) {
 export default async function SellerHome(props: PageProps<"/seller">) {
   const sp = await props.searchParams;
   const { db, shop, plan, commission } = await requireShop("/seller", typeof sp.shop === "string" ? sp.shop : undefined);
-  const [{ data: shipments }, { data: products }] = await Promise.all([
+  const [{ data: shipments }, { data: products }, { data: reviews }] = await Promise.all([
     db.from("order_shipments").select(SHIPMENT_COLS).eq("seller_id", shop.id).order("updated_at", { ascending: false }).limit(300),
     db.from("products").select("id, name, stock, status, art, images, category_slug").eq("seller_id", shop.id).order("stock"),
+    db.from("product_reviews").select("id, author, rating, comment, created_at, products(name)").eq("seller_id", shop.id).eq("status", "visible").order("created_at", { ascending: false }).limit(4),
   ]);
+  const latest = (reviews ?? []) as unknown as { id: string; author: string | null; rating: number; comment: string | null; created_at: string; products: { name: string } | null }[];
   const rows = (shipments ?? []) as unknown as ShipmentRow[];
   const s = summarise(rows);
   const open = rows.filter((r) => OPEN_STATUSES.includes(r.status));
@@ -133,6 +136,27 @@ export default async function SellerHome(props: PageProps<"/seller">) {
           </div>
         </Card>
       </div>
+
+      <Card className="flex flex-col gap-3 p-5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-lg font-semibold">Customer reviews</h2>
+          {Number(shop.rating) > 0 && <span className="flex items-center gap-1.5 text-sm"><Stars value={Number(shop.rating)} /> <b>{shop.rating}</b></span>}
+        </div>
+        {latest.length === 0 ? (
+          <span className="text-sm text-muted">Reviews from customers appear here after their orders are delivered.</span>
+        ) : (
+          latest.map((r) => (
+            <div key={r.id} className="flex flex-col gap-1 border-t border-line pt-3 first-of-type:border-t-0 first-of-type:pt-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-sm font-semibold">{r.products?.name}</span>
+                <Stars value={r.rating} size={12} />
+              </div>
+              {r.comment && <p className="text-sm text-fg/80">“{r.comment}”</p>}
+              <span className="text-[11px] text-muted">{r.author ?? "Customer"} · {timeAgo(r.created_at)}</span>
+            </div>
+          ))
+        )}
+      </Card>
 
       <Card className="flex flex-col p-5">
         <div className="mb-2 flex items-baseline justify-between">

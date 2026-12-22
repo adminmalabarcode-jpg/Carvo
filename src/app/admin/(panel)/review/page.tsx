@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Act } from "@/components/admin/act";
 import { Card, Empty, PageHead, Pill } from "@/components/seller/bits";
-import { reviewProduct, setSellerStatus, verifyFitments } from "@/app/admin/actions";
+import { reviewProduct, setReviewStatus, setSellerStatus, verifyFitments } from "@/app/admin/actions";
+import { Stars } from "@/components/stars";
 import { formatAed } from "@/lib/format";
 import { productPhoto } from "@/lib/images";
 import { requireAdmin } from "@/lib/admin";
@@ -35,12 +36,13 @@ const TABS = [
   { key: "products", label: "Products" },
   { key: "shops", label: "New shops" },
   { key: "fits", label: "Car fits" },
+  { key: "reviews", label: "Customer reviews" },
 ];
 
 export default async function Review(props: PageProps<"/admin/review">) {
   const sp = await props.searchParams;
   const { db } = await requireAdmin("/admin/review");
-  const [products, shops, fits] = await Promise.all([
+  const [products, shops, fits, reviews] = await Promise.all([
     db.from("products")
       .select("id, name, sku, seller_id, category_slug, subcategory, description, price_aed, compare_at_aed, install_aed, stock, universal_fit, images, art, created_at, sellers(name, status)")
       .eq("status", "pending_review").order("created_at"),
@@ -48,7 +50,10 @@ export default async function Review(props: PageProps<"/admin/review">) {
     db.from("product_fitments")
       .select("product_id, vehicles(year, vehicle_models(name, vehicle_makes(name))), products!inner(name, status, sellers(name))")
       .eq("verified", false).eq("products.status", "active").limit(1000),
+    db.from("product_reviews").select("id, author, rating, comment, status, created_at, products(name), sellers(name)").order("created_at", { ascending: false }).limit(100),
   ]);
+  type Rv = { id: string; author: string | null; rating: number; comment: string | null; status: string; created_at: string; products: { name: string } | null; sellers: { name: string } | null };
+  const rlist = (reviews.data ?? []) as unknown as Rv[];
   const plist = (products.data ?? []) as unknown as P[];
   const slist = shops.data ?? [];
   // unverified fits on products that are already live, grouped by product
@@ -57,7 +62,7 @@ export default async function Review(props: PageProps<"/admin/review">) {
     const rows = fitRows.filter((r) => r.product_id === id);
     return { id, name: rows[0].products.name, seller: rows[0].products.sellers?.name ?? "", cars: fitText(rows) };
   });
-  const counts = { products: plist.length, shops: slist.length, fits: fitGroups.length };
+  const counts = { products: plist.length, shops: slist.length, fits: fitGroups.length, reviews: rlist.filter((r) => r.rating <= 2 && r.status === "visible").length };
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? (plist.length ? "products" : slist.length ? "shops" : "fits");
 
   // car fits for the products under review
@@ -176,6 +181,31 @@ export default async function Review(props: PageProps<"/admin/review">) {
                   <span className="mt-1 text-sm">{g.cars.join(" · ")}</span>
                 </div>
                 <Act label="Confirm fits" small run={verifyFitments.bind(null, g.id)} />
+              </Card>
+            ))}
+          </div>
+        ))}
+      {tab === "reviews" &&
+        (rlist.length === 0 ? (
+          <Empty title="No customer reviews yet" note="Customers can review items after delivery. Low ratings (1–2 stars) are counted on this tab." />
+        ) : (
+          <div className="stagger grid gap-3 lg:grid-cols-2">
+            {rlist.map((r) => (
+              <Card key={r.id} className={`flex flex-col gap-2 p-4 ${r.status === "hidden" ? "opacity-60" : ""}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="flex min-w-0 flex-col">
+                    <b className="truncate text-sm">{r.products?.name ?? "Product"}</b>
+                    <span className="text-xs text-muted">{r.sellers?.name} · {r.author ?? "Customer"} · {timeAgo(r.created_at)}</span>
+                  </span>
+                  <Stars value={r.rating} />
+                </div>
+                {r.comment ? <p className="text-sm text-fg/80">{r.comment}</p> : <span className="text-xs text-muted">Stars only</span>}
+                <div className="flex items-center gap-2">
+                  {r.status === "hidden" ? <Pill tone="muted">Hidden</Pill> : null}
+                  {r.status === "visible"
+                    ? <Act small tone="plain" label="Hide" run={setReviewStatus.bind(null, r.id, "hidden")} />
+                    : <Act small tone="plain" label="Show again" run={setReviewStatus.bind(null, r.id, "visible")} />}
+                </div>
               </Card>
             ))}
           </div>

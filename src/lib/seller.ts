@@ -19,6 +19,8 @@ export async function myShops() {
   if (!db) return null;
   const { data: auth } = await db.auth.getUser();
   if (!auth.user) return null;
+  // a shop the admin set up for this mobile number becomes theirs on first login
+  await db.rpc("claim_invited_shops").then(() => null, () => null);
   const { data: members } = await db.from("seller_members").select("seller_id, role").eq("user_id", auth.user.id);
   const ids = (members ?? []).map((m) => m.seller_id);
   if (!ids.length) return { db, user: auth.user, shops: [] as (Shop & { role: string })[] };
