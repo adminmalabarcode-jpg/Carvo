@@ -7,8 +7,8 @@ import { browserClient } from "@/lib/supabase/browser";
 
 const field = "h-[52px] w-full rounded-[14px] border border-line bg-surface px-4 text-fg outline-none focus:border-gold";
 
-/** Sets the password the admin logs in with at /admin/login. */
-export function AdminSecurity({ email }: { email: string | null }) {
+/** Set the admin password, then go to the admin panel. */
+export function AdminSecurity({ next, email }: { next: string; email: string | null }) {
   const router = useRouter();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -24,7 +24,7 @@ export function AdminSecurity({ email }: { email: string | null }) {
     const { error: err } = await browserClient().auth.updateUser({ password: pw });
     setBusy(false);
     if (err) return setError(err.message);
-    router.replace("/admin");
+    router.replace(next);
     router.refresh();
   }
 
@@ -40,7 +40,7 @@ export function AdminSecurity({ email }: { email: string | null }) {
       <form onSubmit={save} className="flex flex-col gap-4">
         <h1 className="font-display text-[26px] font-semibold">Set your admin password</h1>
         <p className="text-sm text-muted">
-          {email ? <>You&apos;ll log in at /admin/login with <b className="text-fg">{email}</b> and this password.</> : "Your account has no email yet. Ask for one to be added first."}
+          {email ? <>You&apos;ll log in with <b className="text-fg">{email}</b> and this password.</> : "This account has no email yet."}
         </p>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
           New password
