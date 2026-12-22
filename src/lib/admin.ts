@@ -6,10 +6,13 @@ export async function requireAdmin(next: string) {
   const db = await serverClient();
   if (!db) notFound();
   const { data: auth } = await db.auth.getUser();
-  if (!auth.user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!auth.user) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   const { data: me } = await db.from("profiles").select("role, full_name").eq("id", auth.user.id).maybeSingle();
   // pretend the admin area doesn't exist for everyone else
   if (me?.role !== "super_admin") notFound();
+  // the admin area needs the second step (authenticator app code) on every login
+  const { data: aal } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== "aal2") redirect(`/admin/setup?next=${encodeURIComponent(next)}`);
   return { db, user: auth.user, name: me.full_name as string | null };
 }
 

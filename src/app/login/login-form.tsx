@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Car, Road } from "@/components/car";
@@ -18,7 +19,7 @@ function toE164(raw: string) {
 
 const RESEND_SECONDS = 30;
 
-export function LoginForm({ next, initialPhone }: { next: string; initialPhone: string }) {
+export function LoginForm({ next, initialPhone, seller = false }: { next: string; initialPhone: string; seller?: boolean }) {
   const router = useRouter();
   const [phone, setPhone] = useState(initialPhone);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -79,8 +80,11 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
 
       {!sentTo ? (
         <form onSubmit={send} className="stagger flex flex-col gap-4 px-6 pt-6">
-          <h1 className="font-display text-[28px] font-semibold leading-tight">Log in with your mobile</h1>
-          <p className="text-[15px] text-fg/75">We&apos;ll send a 6-digit code by SMS.</p>
+          {seller && <span className="self-start rounded-full bg-gold-soft px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-gold-text">Seller login</span>}
+          <h1 className="font-display text-[28px] font-semibold leading-tight">{seller ? "Log in to your shop" : "Log in with your mobile"}</h1>
+          <p className="text-[15px] text-fg/75">
+            {seller ? "Use the shop owner's mobile number. We'll send a 6-digit code by SMS." : "We'll send a 6-digit code by SMS."}
+          </p>
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] text-fg/75">Mobile number</span>
             <span className="flex h-[54px] overflow-hidden rounded-[14px] border border-line bg-surface focus-within:border-gold">
@@ -101,6 +105,19 @@ export function LoginForm({ next, initialPhone }: { next: string; initialPhone: 
           <button disabled={busy} className="tap flex h-[54px] items-center justify-center rounded-full bg-gold text-base font-bold text-on-gold disabled:opacity-60">
             {busy ? "Sending…" : "Send code"}
           </button>
+          <div className="mt-4 flex flex-col items-center gap-1 border-t border-line pt-5 text-center text-sm text-fg/75">
+            {seller ? (
+              <>
+                <span>Shopping for your car?</span>
+                <Link href="/login" className="tap font-bold text-gold-text">Customer login</Link>
+              </>
+            ) : (
+              <>
+                <span>Do you run a shop on Souq Auto?</span>
+                <Link href="/login?as=seller&next=/seller" className="tap font-bold text-gold-text">Seller login →</Link>
+              </>
+            )}
+          </div>
         </form>
       ) : (
         <div className="stagger flex flex-col gap-4 px-6 pt-6">
