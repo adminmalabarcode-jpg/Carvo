@@ -7,7 +7,7 @@ import { browserClient } from "@/lib/supabase/browser";
 
 const field = "h-[52px] w-full rounded-[14px] border border-line bg-surface px-4 text-fg outline-none focus:border-gold";
 
-/** Super admin sign-in: email + password, then the 6-digit code from the authenticator app (handled on /admin/setup). */
+/** Super admin sign-in: email + password, straight to the admin panel. */
 export function AdminLogin({ next }: { next: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -27,14 +27,15 @@ export function AdminLogin({ next }: { next: string }) {
       // same message for a wrong email or a wrong password, so nobody can test which emails exist
       return setError("Email or password is not right.");
     }
-    router.replace(`/admin/setup?next=${encodeURIComponent(next)}`);
+    router.replace(next);
+    router.refresh();
   }
 
   async function forgot() {
     setError(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Type your email first.");
     const db = browserClient();
-    await db.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/admin/setup?reset=1` });
+    await db.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/admin/setup` });
     setNote("If this email has admin access, a link to set a new password is on its way.");
   }
 
@@ -49,7 +50,7 @@ export function AdminLogin({ next }: { next: string }) {
       </div>
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-[28px] font-semibold">Admin login</h1>
-        <p className="text-sm text-muted">Email and password, then the code from your authenticator app.</p>
+        <p className="text-sm text-muted">Log in with your admin email and password.</p>
       </div>
       <form onSubmit={signIn} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
