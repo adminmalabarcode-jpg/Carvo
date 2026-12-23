@@ -3,6 +3,7 @@ import { Card, PageHead, Pill } from "@/components/seller/bits";
 import { SalesChart } from "@/components/seller/sales-chart";
 import { formatAed } from "@/lib/format";
 import { monthStart, requireAdmin } from "@/lib/admin";
+import { LogoutButton } from "@/app/account/logout-button";
 
 export const metadata = { title: "Overview — Souq Auto Admin" };
 
@@ -59,7 +60,9 @@ export default async function AdminHome() {
 
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead title="Marketplace" sub={new Date(month + "T00:00:00Z").toLocaleDateString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" })} />
+      <PageHead
+        action={<LogoutButton to="/admin/login" className="tap h-10 rounded-full border border-line px-4 text-sm font-semibold text-bad disabled:opacity-60 md:hidden" />}
+        title="Marketplace" sub={new Date(month + "T00:00:00Z").toLocaleDateString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" })} />
 
       {(waitingShops.length > 0 || (pendingProducts.count ?? 0) > 0) && (
         <Link href="/admin/review" className="tap flex items-center gap-3 rounded-[22px] bg-gold p-4">

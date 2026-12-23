@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
 
-export function LogoutButton() {
+export function LogoutButton({ to = "/home", className }: { to?: string; className?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
@@ -13,10 +13,10 @@ export function LogoutButton() {
       onClick={async () => {
         setBusy(true);
         await browserClient().auth.signOut();
-        router.replace("/home");
+        router.replace(to);
         router.refresh();
       }}
-      className="tap h-12 rounded-[14px] border border-line bg-surface text-sm font-semibold text-bad disabled:opacity-60"
+      className={className ?? "tap h-12 rounded-[14px] border border-line bg-surface text-sm font-semibold text-bad disabled:opacity-60"}
     >
       {busy ? "Logging out…" : "Log out"}
     </button>

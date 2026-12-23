@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconBox, IconCheckCircle, IconHome, IconStore, IconTag, IconWallet } from "@/components/icons";
 import { LogoMark } from "@/components/logo";
+import { LogoutButton } from "@/app/account/logout-button";
 
 export type PanelKind = "seller" | "admin";
 const NAVS = {
@@ -56,7 +57,13 @@ export function SellerSidebar({ kind = "seller" }: { kind?: PanelKind }) {
           );
         })}
       </nav>
-      <Link href="/home" className="mt-auto rounded-xl px-3 py-2 text-sm text-muted hover:text-fg">← Back to shopping</Link>
+      <div className="mt-auto flex flex-col gap-1">
+        {kind === "seller" && <Link href="/home" className="rounded-xl px-3 py-2 text-sm text-muted hover:text-fg">← Back to shopping</Link>}
+        <LogoutButton
+          to={kind === "admin" ? "/admin/login" : "/login?as=seller&next=/seller"}
+          className="tap h-11 rounded-xl border border-line px-3 text-left text-sm font-semibold text-bad disabled:opacity-60"
+        />
+      </div>
     </aside>
   );
 }
