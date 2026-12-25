@@ -1,156 +1,112 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Car, Road } from "@/components/car";
-import { IconBell, IconSearch } from "@/components/icons";
-import { LogoMark } from "@/components/logo";
+import { carKind, Desert } from "@/components/car";
+import { ZoneCar, ZonePanel, ZoneProvider, type ZoneInfo } from "@/components/car-zones";
+import { IconPin, IconSearch, Star } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
-import { BottomNav, CartButton } from "@/components/ui";
-import { describeVehicle, fitStatus, getCategories, getProducts, getSellers, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
-import { CATEGORY_PHOTO, photo } from "@/lib/images";
+import { ProductPicture } from "@/components/product-art";
+import { BottomNav, SiteFooter, SiteHeader } from "@/components/ui";
+import { WRAP } from "@/lib/ui";
+import { describeVehicle, formatAed, getCategories, getProducts, getSellers, getVehicle, toItems, VEHICLE_COOKIE } from "@/lib/catalog";
+import { ZONES } from "@/lib/zones";
 
 export default async function Home() {
   const jar = await cookies();
   const vehicle = await getVehicle(jar.get(VEHICLE_COOKIE)?.value);
-  const [categories, sellers] = await Promise.all([getCategories(), getSellers()]);
-  const all = await getProducts({ vehicleId: vehicle?.id });
-  const verified = vehicle ? all.filter((p) => fitStatus(p, vehicle.id) === "verified") : [];
-  const universal = all.filter((p) => p.fitment.kind === "universal");
-  const picks = (vehicle ? [...verified, ...universal] : all).slice(0, 6);
-  const label = vehicle ? await describeVehicle(vehicle) : null;
+  const [categories, sellers, all, label] = await Promise.all([
+    getCategories(), getSellers(), getProducts({ vehicleId: vehicle?.id }), vehicle ? describeVehicle(vehicle) : null,
+  ]);
+  const items = toItems(all, sellers, vehicle?.id).filter((p) => (vehicle ? p.fit === "verified" || p.fit === "universal" : true));
+  const inStock = items.filter((p) => p.stock > 0);
+  const zones: ZoneInfo[] = ZONES.map((z) => {
+    const list = items.filter((p) => p.categorySlug === z.slug);
+    return { slug: z.slug, name: categories.find((c) => c.slug === z.slug)?.name ?? z.label, count: list.length, from: Math.min(...list.map((p) => p.priceAed)), art: list[0]?.art, image: list[0]?.image };
+  });
+  const lower = inStock.filter((p) => p.compareAtAed).slice(0, 4);
+  // parts made for this exact car first, then the ones that fit everything
+  const popular = [...inStock.filter((p) => p.fit === "verified"), ...inStock.filter((p) => p.fit !== "verified")].filter((p) => !lower.includes(p)).slice(0, 8);
+  const fitted = inStock.filter((p) => p.installAed).filter((p, i, l) => l.findIndex((x) => x.subcategory === p.subcategory) === i).slice(0, 4);
+  const model = label?.model;
 
   return (
-    <main className="page pb-28">
-      {/* ---------- hero */}
-      <section className="scheme-dark relative h-[430px] overflow-hidden bg-ground text-fg">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo("heroDesert", 1200)} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-ground" />
-        <div className="relative flex h-full flex-col px-5 pt-4">
-          <header className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <LogoMark size={34} />
-              <div className="flex flex-col leading-tight">
-                <span className="text-[10px] uppercase tracking-[0.2em] text-fg/70">Deliver to</span>
-                <span className="text-sm font-semibold">Sharjah ▾</span>
+    <main className="page pb-28 md:pb-0">
+      <SiteHeader car={label ? `${label.model} ${label.year}` : null} />
+      <ZoneProvider>
+        <section className="relative overflow-hidden text-st">
+          <Desert road={78} />
+          <div className={`relative md:flex md:items-end md:gap-10 ${WRAP}`}>
+            <div className="pt-3 md:w-[42%] md:flex-none md:self-center md:pb-10 md:pt-14">
+              <div className="flex min-h-11 items-center gap-1.5 text-sm font-semibold md:hidden"><IconPin size={18} />Delivery across the UAE</div>
+              <Link href="/shop" className="tap flex h-12 items-center gap-2.5 rounded-[14px] bg-surface px-4 text-base font-medium text-muted md:hidden">
+                <IconSearch size={20} />{model ? `Search parts for your ${model}` : "Search parts or shops"}
+              </Link>
+              <div className="flex items-end gap-3 pt-5 md:block md:pt-0">
+                <div className="min-w-0 flex-1">
+                  <h1 className="font-display text-[29px] font-bold leading-[1.15] tracking-tight md:hidden">{label ? label.makeModel : "Which car do you drive?"}</h1>
+                  <h1 className="hidden font-display text-[44px] font-bold leading-[1.13] tracking-tight md:block">{model ? `What does your ${model} need?` : "Parts that fit your car"}</h1>
+                  <p className="mt-1 text-[15px] font-semibold text-st2 md:mt-3 md:text-lg">
+                    <span className="md:hidden">{label ? `${label.year}, ${items.length} parts fit` : "Choose it once and see what fits"}</span>
+                    <span className="hidden md:inline">{label ? `Tap a spot on the car. Every part you see fits a ${label.year} ${label.makeModel}.` : "Choose your car once. Then you only see parts that fit."}</span>
+                  </p>
+                </div>
+                <Link href="/vehicle" className={label ? "flex min-h-11 flex-none items-center text-[15px] font-bold underline underline-offset-4 md:w-max" : "tap flex min-h-11 flex-none items-center rounded-xl bg-gold px-4 text-[15px] font-bold text-on-gold md:mt-4 md:w-max"}>
+                  {label ? "Change car" : "Choose car"}
+                </Link>
               </div>
+              <div className="mt-5 hidden rounded-[18px] bg-surface p-4 pt-2 text-fg md:block"><ZonePanel zones={zones} fits={Boolean(vehicle)} /></div>
             </div>
-            <div className="flex gap-2">
-              <button aria-label="Notifications" className="glass tap flex h-11 w-11 items-center justify-center rounded-full border">
-                <IconBell />
-              </button>
-              <CartButton />
-            </div>
-          </header>
-
-          <div className="stagger mt-auto flex flex-col gap-4 pb-24">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-text">Premium car accessories</span>
-            <h1 className="font-display text-[32px] font-semibold leading-[1.1]">
-              {label ? (
-                <>Made for your <span className="text-gold-grad">{label.model}</span></>
-              ) : (
-                <>Accessories that <span className="text-gold-grad">fit your car</span></>
-              )}
-            </h1>
-            <form action="/search" className="glass flex h-[52px] items-center gap-2.5 rounded-full border px-4">
-              <IconSearch color="var(--c-muted)" />
-              <input name="q" aria-label="Search" placeholder="Search accessories, brand or part no." className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg/50" />
-            </form>
+            <div className="-mx-1.5 pb-3 pt-9 md:mx-0 md:min-w-0 md:flex-1 md:pb-6"><ZoneCar kind={carKind(vehicle?.modelId ?? "toyota-hilux")} label={label?.makeModel ?? "White pickup"} /></div>
           </div>
-        </div>
-      </section>
-
-      <div className="relative -mt-16 flex flex-col gap-7 px-5">
-        {/* ---------- garage */}
-        <section className="glass flex flex-col gap-1 overflow-hidden rounded-[28px] border px-5 pb-4 pt-4 shadow-[0_20px_60px_-20px_var(--c-shadow)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">My garage</span>
-            <Link href="/vehicle" className="tap rounded-full border border-[var(--c-glass-line)] px-3.5 py-1.5 text-xs font-semibold">
-              {vehicle ? "Change" : "Add car"}
-            </Link>
-          </div>
-          <div className="relative -mx-5 h-[76px]">
-            <Road className="absolute inset-x-0 bottom-1 opacity-50" />
-            <div className="drive-in absolute bottom-1.5 left-1/2 -ml-[85px]">
-              <Car width={170} label={label ? label.makeModel : "Add your car"} body={vehicle ? "#D6B36A" : "var(--c-muted)"} />
-            </div>
-          </div>
-          {label ? (
-            <div className="flex items-end justify-between gap-2">
-              <div className="flex min-w-0 flex-col">
-                <span className="font-display text-xl font-semibold leading-tight">{label.makeModel}</span>
-                <span className="truncate text-xs text-muted">{label.year} · {label.variant}</span>
-              </div>
-              <span className="flex flex-none items-center gap-1.5 rounded-full border border-ok/30 bg-ok/10 px-2.5 py-1 text-[11px] font-semibold text-ok">
-                <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-                {verified.length} verified fits
-              </span>
-            </div>
-          ) : (
-            <Link href="/vehicle" className="font-display text-lg font-semibold">Add your car to see what fits →</Link>
-          )}
         </section>
+        <section aria-label="Parts by place on the car" className="bg-surface px-3.5 pb-4 pt-1 md:hidden"><ZonePanel zones={zones} fits={Boolean(vehicle)} /></section>
+      </ZoneProvider>
 
-        {/* ---------- categories */}
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-semibold">Shop by category</h2>
-            <Link href="/categories" className="text-xs font-semibold text-gold-text">View all</Link>
+      <div className={`${WRAP} flex flex-col gap-9 pt-6 md:gap-14 md:pt-12`}>
+        {lower.length > 0 && (
+          <section>
+            <h2 className="mb-3.5 font-display text-[19px] font-bold tracking-tight md:mb-5 md:text-[26px]">Lower prices now</h2>
+            <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 md:grid-cols-4 md:gap-x-6">{lower.map((p) => <ProductCard key={p.id} item={p} />)}</div>
+          </section>
+        )}
+        <section>
+          <div className="mb-3.5 flex items-center justify-between gap-3 md:mb-5">
+            <h2 className="font-display text-[19px] font-bold tracking-tight md:text-[26px]">{model ? `Popular for your ${model}` : "Popular now"}</h2>
+            <Link href="/shop" className="flex min-h-11 flex-none items-center font-bold text-gold-text">See all {items.length}</Link>
           </div>
-          <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
-            {categories.map((c) => (
-              <Link key={c.slug} href={`/c/${c.slug}`} className="scheme-dark tap relative h-[150px] w-[118px] flex-none overflow-hidden rounded-3xl border border-line bg-surface text-fg">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo(CATEGORY_PHOTO[c.slug] ?? "heroStudio", 300)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                <span className="absolute inset-x-3 bottom-3 text-[13px] font-semibold">{c.name}</span>
+          <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8">{popular.map((p) => <ProductCard key={p.id} item={p} />)}</div>
+        </section>
+        {fitted.length > 0 && (
+          <section className="rounded-[20px] bg-surface p-5 md:flex md:gap-14 md:p-8">
+            <div className="md:flex-1">
+              <h2 className="font-display text-[19px] font-bold tracking-tight md:text-[26px]">No tools? The shop fits it</h2>
+              <p className="mt-1.5 max-w-[420px] text-[15px] leading-6 text-fg2 md:text-base">Choose fitting when you buy. The shop calls you to agree a time, and fits it while you wait.</p>
+            </div>
+            <ul className="mt-3 md:mt-0 md:flex-[1.3]">
+              {fitted.map((p, i) => (
+                <li key={p.id} className={i ? "border-t border-line" : ""}>
+                  <Link href={`/p/${p.id}`} className="flex items-center gap-3.5 py-2.5">
+                    <ProductPicture image={p.image} art={p.art} category={p.categorySlug} className="h-[54px] w-[60px] flex-none rounded-xl" />
+                    <span className="min-w-0 flex-1 font-bold">{p.subcategory}<span className="block truncate text-sm font-medium text-fg2">{p.sellerName}</span></span>
+                    <span className="text-right text-[15px] font-bold">{formatAed(p.installAed!)}<span className="block text-[13px] font-medium text-fg2">for fitting</span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section>
+          <h2 className="mb-1.5 font-display text-[19px] font-bold tracking-tight md:mb-3 md:text-[26px]">Our shops</h2>
+          <div className="grid md:grid-cols-4 md:gap-x-8">
+            {sellers.slice(0, 8).map((s) => (
+              <Link key={s.id} href={`/shop?q=${encodeURIComponent(s.name)}`} className="flex min-h-[60px] items-center gap-3 border-t border-line py-3">
+                <span className="min-w-0 flex-1"><b className="block truncate">{s.name}</b><span className="text-sm text-fg2">{s.emirate}</span></span>
+                {s.rating > 0 && <span className="flex items-center gap-1 text-[15px] font-bold"><Star />{s.rating}</span>}
               </Link>
             ))}
           </div>
         </section>
-
-        {/* ---------- install banner */}
-        <Link href="/c/electronics" className="scheme-dark tap relative flex h-[150px] overflow-hidden rounded-[28px] border border-line bg-surface text-fg">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo("polishing", 900)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent" />
-          <div className="relative flex flex-col justify-center gap-1.5 px-5">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-text">Buy + get it fitted</span>
-            <span className="max-w-[60%] font-display text-xl font-semibold leading-tight">Installation at the seller&apos;s shop</span>
-            <span className="text-xs text-fg/70">Dash cams, screens, lights & more →</span>
-          </div>
-        </Link>
-
-        {/* ---------- picks */}
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-col gap-0.5">
-            <h2 className="font-display text-lg font-semibold">{label ? `Fits your ${label.model}` : "Popular right now"}</h2>
-            {label && verified.length === 0 && (
-              <span className="text-[13px] text-muted">No accessories verified for your {label.model} yet — these fit most cars.</span>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {picks.map((p) => (
-              <ProductCard key={p.id} product={p} seller={sellers.find((s) => s.id === p.sellerId)} vehicleId={vehicle?.id} />
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- sellers */}
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-lg font-semibold">Trusted sellers</h2>
-          <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
-            {sellers.map((s) => (
-              <div key={s.id} className="flex w-[150px] flex-none flex-col gap-2 rounded-3xl border border-line bg-surface p-3.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold font-display text-sm font-bold text-on-gold">{s.initials}</span>
-                <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{s.name}</span>
-                <span className="text-[11px] text-muted">{s.emirate} · ★ {s.rating}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <p className="pb-2 text-center text-[10px] text-muted/70">Photos: Unsplash (free licence), for illustration.</p>
       </div>
+      <SiteFooter />
       <BottomNav />
     </main>
   );

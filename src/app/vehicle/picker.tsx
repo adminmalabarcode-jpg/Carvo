@@ -2,30 +2,25 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { CarDrawing } from "@/components/car";
+import { Car, carKind, Desert } from "@/components/car";
 import { saveVehicle } from "@/components/cart";
 import { BackLink } from "@/components/ui";
+import { BTN } from "@/lib/ui";
 import type { Make, Model, Vehicle } from "@/lib/types";
 
-function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
+function Group({ title, options, value, pick, cols }: { title: string; options: { id: string; name: string }[]; value: string; pick: (id: string) => void; cols: string }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`tap h-11 flex-none rounded-xl px-4 text-sm ${on ? "border-2 border-gold bg-gold font-semibold text-on-gold" : "border border-line bg-surface"}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Row({ title, children, scroll = false }: { title: string; children: React.ReactNode; scroll?: boolean }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-bold">{title}</span>
-      <div className={scroll ? "no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5" : "flex flex-wrap gap-2"}>{children}</div>
-    </div>
+    <section>
+      <h2 className="mb-2 text-sm font-bold text-fg2">{title}</h2>
+      <div className={`grid gap-2 ${cols}`}>
+        {options.map((o) => {
+          const on = o.id === value;
+          return (
+            <button key={o.id} type="button" aria-pressed={on} onClick={() => pick(o.id)} className={`tap min-h-[46px] rounded-xl border-2 px-1.5 text-[15px] font-semibold ${on ? "border-gold-text bg-gold-soft" : "border-line bg-surface"}`}>{o.name}</button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -43,7 +38,6 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
     [vehicles, modelId],
   );
   const variants = vehicles.filter((v) => v.modelId === modelId && v.year === year);
-  const step = !makeId ? 1 : !modelId ? 2 : !year ? 3 : 4;
   const label = [makes.find((m) => m.id === makeId)?.name, models.find((m) => m.id === modelId)?.name, year].filter(Boolean).join(" ");
 
   const [saving, setSaving] = useState(false);
@@ -55,96 +49,35 @@ export function VehiclePicker({ makes, models, vehicles, current }: { makes: Mak
     router.refresh();
   }
 
+  const model = models.find((m) => m.id === modelId)?.name;
   return (
-    <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col pb-28">
-      <header className="flex items-center gap-3 px-5 pt-4">
-        <BackLink href="/" />
-        <div className="flex flex-col">
-          <h1 className="font-display text-xl font-semibold">Add your vehicle</h1>
-          <span className="text-xs text-muted">So we only show parts that fit</span>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-4 gap-1.5 px-5 pt-3.5" aria-label={`Step ${step} of 4`}>
-        {[1, 2, 3, 4].map((i) => (
-          <span key={i} className={`h-1 rounded-sm transition-colors duration-500 ${i < step ? "bg-gold/60" : i === step ? "bg-gold" : "bg-line"}`} />
-        ))}
-      </div>
-
-      <div className="stagger flex flex-col gap-3.5 px-5 pt-3.5">
-        <div className="flex items-center gap-3.5 overflow-hidden rounded-[20px] border border-line bg-surface-2 px-[18px] py-3.5 text-fg">
-          <div className="flex-none pt-1">
-            {/* re-key so the drawing replays whenever the choice changes */}
-            <CarDrawing key={`${modelId}-${year}`} width={150} label={label || "Your vehicle"} />
-          </div>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs text-muted">Your car</span>
-            <span className="font-display text-[17px] font-semibold leading-tight">{label || "Pick make, model and year"}</span>
+    <main className="page pb-32">
+      <section className="relative h-[290px] overflow-hidden text-st">
+        <Desert road={56} />
+        <div className="relative mx-auto flex max-w-[640px] gap-1 px-2 pt-3">
+          <BackLink href="/home" />
+          <div className="pt-1.5">
+            <h1 className="font-display text-[26px] font-bold leading-8 tracking-tight">{label || "Which car do you drive?"}</h1>
+            <p className="mt-0.5 text-[15px] font-semibold text-st2">You only see parts that fit it</p>
           </div>
         </div>
-
-        <Row title="Make">
-          {makes.map((m) => (
-            <Chip key={m.id} on={m.id === makeId} onClick={() => { setMakeId(m.id); setModelId(""); setYear(null); setVehicleId(""); }}>
-              {m.name}
-            </Chip>
-          ))}
-        </Row>
-
-        {makeId && (
-          <Row title="Model" scroll>
-            {makeModels.map((m) => (
-              <Chip key={m.id} on={m.id === modelId} onClick={() => { setModelId(m.id); setYear(null); setVehicleId(""); }}>
-                {m.name}
-              </Chip>
-            ))}
-          </Row>
-        )}
-
+        <div key={carKind(modelId || "toyota-hilux")} className="pop absolute inset-x-0 bottom-3.5 mx-auto w-[min(320px,80%)]"><Car width="100%" kind={carKind(modelId || "toyota-hilux")} moving={false} label={label || "Pickup"} /></div>
+      </section>
+      <div className="mx-auto flex max-w-[640px] flex-col gap-4 px-5 pt-4">
+        <Group title="Make" cols="grid-cols-3" value={makeId} options={makes} pick={(id) => { setMakeId(id); setModelId(""); setYear(null); setVehicleId(""); }} />
+        {makeId && <Group title="Model" cols="grid-cols-2 sm:grid-cols-3" value={modelId} options={makeModels} pick={(id) => { setModelId(id); setYear(null); setVehicleId(""); }} />}
         {modelId && (
-          <Row title="Year" scroll>
-            {years.map((y) => (
-              <Chip
-                key={y}
-                on={y === year}
-                onClick={() => {
-                  setYear(y);
-                  const first = vehicles.find((v) => v.modelId === modelId && v.year === y);
-                  setVehicleId(first?.id ?? "");
-                }}
-              >
-                {y}
-              </Chip>
-            ))}
-          </Row>
+          <Group title="Year" cols="grid-cols-4" value={String(year ?? "")} options={years.map((y) => ({ id: String(y), name: String(y) }))} pick={(id) => {
+            const y = Number(id);
+            setYear(y);
+            setVehicleId(vehicles.find((v) => v.modelId === modelId && v.year === y)?.id ?? "");
+          }} />
         )}
-
-        {year && variants.length > 0 && (
-          <label className="flex flex-col gap-2">
-            <span className="text-[13px] font-bold">
-              Engine &amp; trim <span className="font-normal text-muted">(for spare parts later)</span>
-            </span>
-            <select
-              value={vehicleId}
-              onChange={(e) => setVehicleId(e.target.value)}
-              className="h-[52px] rounded-[14px] border border-line bg-surface px-3.5 text-[15px]"
-            >
-              {variants.map((v) => (
-                <option key={v.id} value={v.id}>{v.variant}</option>
-              ))}
-            </select>
-          </label>
-        )}
+        {year && variants.length > 1 && <Group title="Engine and trim" cols="grid-cols-1 sm:grid-cols-2" value={vehicleId} options={variants.map((v) => ({ id: v.id, name: v.variant }))} pick={setVehicleId} />}
       </div>
-
-      <div className="fixed bottom-0 left-1/2 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface safe-bottom fill-below px-5 pt-3">
-        <button
-          type="button"
-          disabled={!vehicleId || saving}
-          onClick={save}
-          className="tap flex h-[52px] w-full items-center justify-center rounded-full bg-gold text-[15px] font-bold text-on-gold disabled:opacity-40"
-        >
-          {saving ? "Saving…" : "Save vehicle & start shopping"}
+      <div className="safe-bottom fill-below fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface px-5 pt-3 md:max-w-[640px] md:rounded-t-2xl md:border-x">
+        <button type="button" disabled={!vehicleId || saving} onClick={save} className={`${BTN} w-full bg-gold text-on-gold disabled:bg-surface-2 disabled:text-muted`}>
+          {saving ? "Saving…" : vehicleId ? `Save my ${model}` : !makeId ? "Choose a make" : !modelId ? "Choose a model" : "Choose a year"}
         </button>
       </div>
     </main>

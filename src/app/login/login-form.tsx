@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Car, Road } from "@/components/car";
+import { Car, Desert } from "@/components/car";
+import { Logo } from "@/components/logo";
 import { BackLink } from "@/components/ui";
+import { BTN } from "@/lib/ui";
 import { browserClient } from "@/lib/supabase/browser";
 import { syncVehicleToAccount } from "@/lib/vehicle-sync";
 
@@ -19,7 +21,7 @@ function toE164(raw: string) {
 
 const RESEND_SECONDS = 30;
 
-export function LoginForm({ next, initialPhone, seller = false }: { next: string; initialPhone: string; seller?: boolean }) {
+export function LoginForm({ next, initialPhone, seller = false, welcome = false }: { next: string; initialPhone: string; seller?: boolean; welcome?: boolean }) {
   const router = useRouter();
   const [phone, setPhone] = useState(initialPhone);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function LoginForm({ next, initialPhone, seller = false }: { next: string
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
     const e164 = toE164(phone);
-    if (!e164) return setError("Enter a UAE mobile number, e.g. 50 123 4567");
+    if (!e164) return setError("That number looks wrong. Type it like 50 123 4567.");
     setBusy(true);
     setError(null);
     const { error } = await browserClient().auth.signInWithOtp({ phone: e164 });
@@ -61,114 +63,57 @@ export function LoginForm({ next, initialPhone, seller = false }: { next: string
       return setError(error.message.includes("expired") ? "That code has expired. Send a new one." : "Wrong code. Try again.");
     }
     await syncVehicleToAccount();
-    router.replace(next);
+    // someone who already chose a car goes straight to the shop
+    router.replace(next === "/vehicle" && document.cookie.includes("souqauto_vehicle=") ? "/home" : next);
     router.refresh();
   }
 
+  const field = "flex min-h-[54px] items-center gap-2.5 rounded-[14px] border border-ctl bg-surface px-4 text-lg focus-within:border-gold-text";
   return (
-    <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col bg-ground text-fg">
-      <header className="flex items-center gap-3 px-5 pt-4">
-        <BackLink href="/" dark />
-      </header>
+    <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col">
+      <section className={`relative flex-none overflow-hidden text-st ${welcome ? "h-[46dvh] max-h-[420px] min-h-[330px]" : "h-[290px]"}`}>
+        <Desert road={56} />
+        <div className="relative mx-auto max-w-[520px] px-5 pt-4">
+          <div className="flex min-h-11 items-center">{welcome ? <Logo size={44} /> : <span className="-ml-3"><BackLink href={seller ? "/" : "/home"} /></span>}</div>
+          <h1 className={`font-display font-bold tracking-tight ${welcome ? "mt-5 text-[32px] leading-[38px]" : "mt-1 text-[26px] leading-8"}`}>
+            {welcome ? "Parts that fit your car, at your door" : seller ? "Log in to your shop" : "Log in"}
+          </h1>
+        </div>
+        <div className="arrive absolute inset-x-0 bottom-3.5 mx-auto w-[min(310px,80%)]"><Car width="100%" label="" moving={false} /></div>
+      </section>
 
-      <div className="relative mx-5 mt-6 h-20 overflow-hidden">
-        <Road className="absolute inset-x-0 bottom-2" />
-        <div className="drive-in absolute bottom-3 left-1/2 -ml-[70px]">
-          <Car width={140} label="" />
+      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-5 pb-7 pt-6">
+        {!sentTo ? (
+          <form onSubmit={send} className="flex flex-col">
+            <label htmlFor="phone" className="font-bold">{seller ? "The shop owner's mobile number" : "Your UAE mobile number"}</label>
+            <span className={`mt-2.5 ${field}`}>
+              <b>+971</b>
+              <input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel-national" autoFocus={!welcome} placeholder="50 123 4567" aria-invalid={Boolean(error)} aria-describedby="phone-help" className="min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:text-muted" />
+            </span>
+            <p id="phone-help" role={error ? "alert" : undefined} className={`mt-2 text-sm ${error ? "font-semibold text-bad" : "text-fg2"}`}>{error ?? "We send a 6-digit code by SMS."}</p>
+            <button disabled={busy} className={`${BTN} mt-4 bg-gold text-on-gold disabled:opacity-60`}>{busy ? "Sending…" : "Send me a code"}</button>
+            {welcome && <Link href="/home" className="tap mt-2 flex min-h-12 items-center justify-center font-bold">Look around first</Link>}
+          </form>
+        ) : (
+          <div className="flex flex-col">
+            <label htmlFor="code" className="font-bold">Type the 6-digit code</label>
+            <p className="mt-0.5 text-sm text-fg2">Sent by SMS to {sentTo.replace(/^\+971(\d{2})(\d{3})(\d+)$/, "+971 $1 $2 $3")}</p>
+            <input
+              id="code" ref={codeRef} value={code} inputMode="numeric" autoComplete="one-time-code" maxLength={6} disabled={busy} placeholder="000000" aria-invalid={Boolean(error)}
+              onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) verify(v); }}
+              className="mt-2.5 h-[58px] rounded-[14px] border border-ctl bg-surface text-center !text-2xl font-bold tracking-[0.4em] outline-none placeholder:text-muted/60 focus:border-gold-text"
+            />
+            <p role={error ? "alert" : "status"} className={`mt-2 min-h-5 text-sm ${error ? "font-semibold text-bad" : "text-fg2"}`}>{error ?? (busy ? "Checking…" : "")}</p>
+            <button type="button" disabled={wait > 0 || busy} onClick={() => send()} className={`${BTN} mt-2 bg-surface-2 disabled:text-muted`}>{wait > 0 ? `Send again in ${wait} s` : "Send a new code"}</button>
+            <button type="button" onClick={() => { setSentTo(null); setError(null); }} className="mt-2 min-h-12 font-bold underline underline-offset-4">Use another number</button>
+          </div>
+        )}
+        <div className="mt-auto pt-6">
+          <div className="flex items-center justify-between border-t border-line pt-1.5 text-[15px] text-fg2">
+            {seller ? <>Shopping for your car?<Link href="/login" className="flex min-h-11 items-center font-bold text-gold-text">Customer login</Link></> : <>Do you run a shop?<Link href="/login?as=seller&next=/seller" className="flex min-h-11 items-center font-bold text-gold-text">Seller login</Link></>}
+          </div>
         </div>
       </div>
-
-      {!sentTo ? (
-        <form onSubmit={send} className="stagger flex flex-col gap-4 px-6 pt-6">
-          {seller && <span className="self-start rounded-full bg-gold-soft px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-gold-text">Seller login</span>}
-          <h1 className="font-display text-[28px] font-semibold leading-tight">{seller ? "Log in to your shop" : "Log in with your mobile"}</h1>
-          <p className="text-[15px] text-fg/75">
-            {seller ? "Use the shop owner's mobile number. We'll send a 6-digit code by SMS." : "We'll send a 6-digit code by SMS."}
-          </p>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] text-fg/75">Mobile number</span>
-            <span className="flex h-[54px] overflow-hidden rounded-[14px] border border-line bg-surface focus-within:border-gold">
-              <span className="flex items-center border-r border-line px-3.5 font-semibold">+971</span>
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                inputMode="tel"
-                autoComplete="tel-national"
-                autoFocus
-                placeholder="50 123 4567"
-                aria-invalid={Boolean(error)}
-                className="min-w-0 flex-1 bg-transparent px-3.5 text-fg outline-none placeholder:text-muted/70"
-              />
-            </span>
-          </label>
-          {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-          <button disabled={busy} className="tap flex h-[54px] items-center justify-center rounded-full bg-gold text-base font-bold text-on-gold disabled:opacity-60">
-            {busy ? "Sending…" : "Send code"}
-          </button>
-          <div className="mt-4 flex flex-col items-center gap-1 border-t border-line pt-5 text-center text-sm text-fg/75">
-            {seller ? (
-              <>
-                <span>Shopping for your car?</span>
-                <Link href="/login" className="tap font-bold text-gold-text">Customer login</Link>
-              </>
-            ) : (
-              <>
-                <span>Do you run a shop on Souq Auto?</span>
-                <Link href="/login?as=seller&next=/seller" className="tap font-bold text-gold-text">Seller login →</Link>
-              </>
-            )}
-          </div>
-        </form>
-      ) : (
-        <div className="stagger flex flex-col gap-4 px-6 pt-6">
-          <h1 className="font-display text-[28px] font-semibold leading-tight">Enter the code</h1>
-          <p className="text-[15px] text-fg/75">
-            Sent to <b className="text-fg">{sentTo.replace(/^\+971(\d{2})(\d{3})(\d+)$/, "+971 $1 $2 $3")}</b>
-          </p>
-          <label className="relative block">
-            <span className="sr-only">6-digit code</span>
-            <input
-              ref={codeRef}
-              value={code}
-              onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-                setCode(v);
-                if (v.length === 6) verify(v);
-              }}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              disabled={busy}
-              className="absolute inset-0 h-full w-full opacity-0"
-            />
-            <span aria-hidden="true" className="grid grid-cols-6 gap-2">
-              {Array.from({ length: 6 }, (_, i) => (
-                <span
-                  key={i}
-                  className={`flex h-14 items-center justify-center rounded-xl border bg-surface font-display text-2xl font-semibold transition-colors ${
-                    i === code.length && !busy ? "border-gold" : code[i] ? "border-muted/50" : "border-line"
-                  }`}
-                >
-                  {code[i] ?? ""}
-                </span>
-              ))}
-            </span>
-          </label>
-          {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-          {busy && <p className="text-sm text-fg/75">Checking…</p>}
-          <button
-            type="button"
-            disabled={wait > 0 || busy}
-            onClick={() => send()}
-            className="tap h-11 self-start text-sm font-semibold text-gold-text disabled:text-muted/60"
-          >
-            {wait > 0 ? `Resend code in ${wait}s` : "Resend code"}
-          </button>
-          <button type="button" onClick={() => { setSentTo(null); setError(null); }} className="tap h-11 self-start text-sm text-fg/75">
-            Change number
-          </button>
-        </div>
-      )}
     </main>
   );
 }

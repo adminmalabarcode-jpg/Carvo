@@ -5,32 +5,63 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/components/cart";
 import { ProductImage } from "@/components/product-card";
-import { BackLink } from "@/components/ui";
+import { IconMinus, IconPlus, IconStore, IconTruck, IconWrench } from "@/components/icons";
+import { BackLink, BottomNav, SiteFooter, SiteHeader } from "@/components/ui";
+import { BTN, WRAP } from "@/lib/ui";
 import { formatAed } from "@/lib/format";
-import { DELIVERY, EMIRATES, PAYMENT, vatIncluded, type Address, type DeliveryOption, type PaymentOption } from "@/lib/orders";
+import { DELIVERY, EMIRATES, vatIncluded, type Address, type DeliveryOption, type PaymentOption } from "@/lib/orders";
 import { browserClient } from "@/lib/supabase/browser";
 import type { Product, Seller } from "@/lib/types";
 
-type Props = { products: Product[]; sellers: Seller[]; loggedIn: boolean; userPhone: string; addresses: Address[] };
+type Props = { products: Product[]; sellers: Seller[]; loggedIn: boolean; userPhone: string; addresses: Address[]; car: string | null };
 
-export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: Props) {
+const card = "rounded-2xl bg-surface px-4 py-3.5";
+const input = "h-12 w-full rounded-xl border border-ctl bg-ground px-3.5 font-medium";
+const stepBtn = "tap flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2";
+
+function Pick({ name, on, pick, children, right }: { name: string; on: boolean; pick: () => void; children: React.ReactNode; right?: string }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px]">
+      <input type="radio" name={name} checked={on} onChange={pick} className="h-5 w-5 flex-none" />
+      <span className="min-w-0 flex-1">{children}</span>{right && <b>{right}</b>}
+    </label>
+  );
+}
+
+export function Checkout({ products, sellers, loggedIn, userPhone, addresses, car }: Props) {
   const router = useRouter();
-  const { lines, setQty, toggleInstall, clear, ready } = useCart();
+  const { lines, add, setQty, toggleInstall, clear, ready } = useCart();
+  const [removed, setRemoved] = useState<{ id: string; name: string; qty: number; install: boolean } | null>(null);
   const [delivery, setDelivery] = useState<DeliveryOption>("next-day");
-  const [payment, setPayment] = useState<PaymentOption>("card");
+  const [payment, setPayment] = useState<PaymentOption>("cod");
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [addressId, setAddressId] = useState(addresses[0]?.id ?? "");
   const [newAddr, setNewAddr] = useState({ emirate: "Sharjah", area: "", line: "" });
-  const needsAddress = delivery !== "pickup";
 
   const rows = lines
     .map((l) => ({ line: l, product: products.find((p) => p.id === l.productId) }))
     .filter((r): r is { line: typeof r.line; product: Product } => Boolean(r.product));
   const items = rows.reduce((s, { line, product }) => s + line.qty * (product.priceAed + (line.install && product.installAed ? product.installAed : 0)), 0);
-  const sellerCount = new Set(rows.map((r) => r.product.sellerId)).size;
-  const fee = DELIVERY[delivery].fee;
+  // parts fitted at the shop stay there, so an order with only fitted parts needs no delivery or address
+  const allFitted = rows.length > 0 && rows.every(({ line, product }) => line.install && product.installAed);
+  const how: DeliveryOption = allFitted ? "pickup" : delivery;
+  const needsAddress = how !== "pickup";
+  const fee = DELIVERY[how].fee;
+  const groups = rows.reduce<{ key: string; seller?: Seller; fitted: boolean; rows: typeof rows }[]>((g, r) => {
+    const fitted = Boolean(r.line.install && r.product.installAed);
+    const key = `${r.product.sellerId}-${fitted}`;
+    const found = g.find((x) => x.key === key);
+    if (found) found.rows.push(r);
+    else g.push({ key, seller: sellers.find((s) => s.id === r.product.sellerId), fitted, rows: [r] });
+    return g;
+  }, []);
   const total = items + fee;
+
+  function remove(line: { productId: string; qty: number; install: boolean }, name: string) {
+    setRemoved({ id: line.productId, name, qty: line.qty, install: line.install });
+    setQty(line.productId, 0);
+  }
 
   async function place() {
     setPlacing(true);
@@ -40,7 +71,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
     if (needsAddress && !address) {
       if (!newAddr.area.trim() || !newAddr.line.trim()) {
         setPlacing(false);
-        return setError("Add your area and building / street.");
+        return setError("Type your area and your building or villa.");
       }
       const { data: u } = await sb.auth.getUser();
       const { data, error } = await sb
@@ -56,7 +87,7 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
     }
     const { data: orderId, error } = await sb.rpc("place_order", {
       p_items: rows.map(({ line }) => ({ product_id: line.productId, qty: line.qty, install: line.install })),
-      p_delivery: delivery,
+      p_delivery: how,
       p_payment: payment,
       p_address: address,
     });
@@ -68,151 +99,123 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses }: 
     router.push(`/orders/${orderId}`);
   }
 
-  return (
-    <main className="page pb-32">
-      <header className="flex items-center gap-3 border-b border-line bg-surface px-5 pb-3 pt-4">
-        <BackLink href="/home" />
-        <h1 className="font-display text-xl font-semibold">Checkout</h1>
-      </header>
-
-      {ready && rows.length === 0 ? (
-        <div className="m-5 flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-8 text-center">
-          <span className="font-semibold">Your cart is empty</span>
-          <Link href="/home" className="tap rounded-xl bg-gold px-5 py-3 text-sm font-bold">Start shopping</Link>
+  if (ready && rows.length === 0)
+    return (
+      <main className="page pb-28 md:pb-0">
+        <SiteHeader car={car} />
+        <div className={`${WRAP} max-w-[640px] pt-4`}>
+          <h1 className="font-display text-[28px] font-bold tracking-tight">Cart</h1>
+          {removed && <Undo name={removed.name} undo={() => { add(removed.id, removed.qty, removed.install); setRemoved(null); }} />}
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <p className="text-fg2">Your cart is empty.</p>
+            <Link href="/shop" className={`${BTN} bg-gold text-on-gold`}>Go to the shop</Link>
+          </div>
         </div>
-      ) : (
-        <div className="stagger flex flex-col gap-3 px-5 pt-3.5">
-          <div className="rounded-2xl border border-line bg-surface px-3.5 py-1">
-            {rows.map(({ line, product }, i) => (
-              <div key={product.id} className={`flex flex-col gap-2 py-2.5 ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
-                <div className="flex items-center gap-3">
-                  <ProductImage product={product} className="h-[52px] w-[52px] flex-none" size={34} />
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="line-clamp-2 text-[13px] font-semibold">{product.name}</span>
-                    <span className="text-xs text-muted">{sellers.find((s) => s.id === product.sellerId)?.name}</span>
-                  </div>
-                  <span className="text-sm font-bold">{formatAed(product.priceAed * line.qty)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-9 items-center rounded-[10px] border border-line text-sm">
-                    <button aria-label="Decrease quantity" onClick={() => setQty(product.id, line.qty - 1)} className="h-full w-9">−</button>
-                    <span className="w-5 text-center font-semibold">{line.qty}</span>
-                    <button aria-label="Increase quantity" onClick={() => setQty(product.id, line.qty + 1)} className="h-full w-9">+</button>
-                  </div>
-                  {product.installAed ? (
-                    <label className="flex items-center gap-2 text-xs">
-                      <input type="checkbox" checked={line.install} onChange={() => toggleInstall(product.id)} className="h-4 w-4 accent-gold" />
-                      Installation +{formatAed(product.installAed)}
-                    </label>
-                  ) : null}
+        <SiteFooter />
+        <BottomNav />
+      </main>
+    );
+
+  return (
+    <main className="page pb-36 md:pb-10">
+      <SiteHeader car={car} />
+      <div className="mx-auto max-w-[640px] px-4">
+        <header className="-ml-2 flex items-center gap-1 pb-2 pt-3 md:pt-7"><BackLink href="/shop" label="Back to the shop" /><h1 className="font-display text-[22px] font-bold tracking-tight">Your order</h1></header>
+        <div className="flex flex-col gap-3">
+          {groups.map((g) => (
+            <section key={g.key} className={card}>
+              <div className="flex gap-2.5">
+                {g.fitted ? <IconWrench /> : how === "pickup" ? <IconStore /> : <IconTruck />}
+                <div className="min-w-0">
+                  <h2 className="font-bold leading-[22px]">{g.fitted ? `Fitted at ${g.seller?.name}, ${g.seller?.emirate}` : how === "pickup" ? `Pick up at ${g.seller?.name}, ${g.seller?.emirate}` : `Delivered by ${g.seller?.name}`}</h2>
+                  <p className="text-sm text-fg2">{g.fitted ? "The shop calls you to agree a time" : how === "same-day" ? "Today" : how === "pickup" ? "The shop tells you when it is ready" : "Tomorrow"}</p>
                 </div>
               </div>
-            ))}
-          </div>
+              {g.rows.map(({ line, product }) => {
+                const each = product.priceAed + (g.fitted ? product.installAed! : 0);
+                return (
+                  <div key={product.id} className="mt-3 border-t border-line pt-3">
+                    <div className="flex items-center gap-3">
+                      <ProductImage product={product} className="h-[60px] w-[68px] flex-none rounded-xl" />
+                      <div className="min-w-0 flex-1">
+                        <Link href={`/p/${product.id}`} className="line-clamp-2 text-[15px] font-bold leading-5">{product.name}</Link>
+                        {g.fitted && <span className="text-sm text-fg2">{formatAed(product.priceAed)} + {formatAed(product.installAed!)} fitting</span>}
+                      </div>
+                      <b className="whitespace-nowrap text-[15px]">{formatAed(each * line.qty)}</b>
+                    </div>
+                    <div className="mt-2 flex items-center gap-1">
+                      <button type="button" aria-label={`One less ${product.name}`} onClick={() => (line.qty > 1 ? setQty(product.id, line.qty - 1) : remove(line, product.name))} className={stepBtn}><IconMinus /></button>
+                      <b className="min-w-8 text-center" aria-live="polite">{line.qty}</b>
+                      <button type="button" aria-label={`One more ${product.name}`} disabled={line.qty >= product.stock} onClick={() => setQty(product.id, line.qty + 1)} className={`${stepBtn} disabled:opacity-40`}><IconPlus /></button>
+                      <span className="flex-1" />
+                      {product.installAed ? <button type="button" onClick={() => toggleInstall(product.id)} className="min-h-11 px-2 text-sm font-semibold text-gold-text underline underline-offset-4">{g.fitted ? "Deliver instead" : "Add fitting"}</button> : null}
+                      <button type="button" aria-label={`Remove ${product.name}`} onClick={() => remove(line, product.name)} className="min-h-11 pl-2 text-sm font-semibold text-fg2 underline underline-offset-4">Remove</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          ))}
+          {removed && <Undo name={removed.name} undo={() => { add(removed.id, removed.qty, removed.install); setRemoved(null); }} />}
 
-          <h2 className="mt-1 text-sm font-bold">Delivery</h2>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Delivery">
-            {(Object.keys(DELIVERY) as DeliveryOption[]).map((k) => (
-              <button
-                key={k}
-                role="radio"
-                aria-checked={delivery === k}
-                onClick={() => setDelivery(k)}
-                className={`tap flex flex-col gap-0.5 rounded-[14px] bg-surface px-2 py-2.5 text-left ${delivery === k ? "border-2 border-gold" : "border border-line"}`}
-              >
-                <span className="text-[13px] font-bold">{DELIVERY[k].label}</span>
-                <span className="text-xs text-muted">{DELIVERY[k].note}</span>
-              </button>
-            ))}
-          </div>
-
+          {!allFitted && (
+            <fieldset className={card}>
+              <legend className="float-left mb-1 w-full font-bold">When do you want it?</legend>
+              <div className="clear-both">
+                <Pick name="when" on={delivery === "next-day"} pick={() => setDelivery("next-day")} right="Free">Delivered tomorrow</Pick>
+                <Pick name="when" on={delivery === "same-day"} pick={() => setDelivery("same-day")} right={formatAed(DELIVERY["same-day"].fee)}>Delivered today</Pick>
+                <Pick name="when" on={delivery === "pickup"} pick={() => setDelivery("pickup")} right="Free">I pick it up at the shop</Pick>
+              </div>
+            </fieldset>
+          )}
           {needsAddress && loggedIn && (
-            <>
-              <h2 className="mt-1 text-sm font-bold">Deliver to</h2>
-              {addresses.length > 0 && (
-                <div className="flex flex-col gap-2" role="radiogroup" aria-label="Address">
-                  {addresses.map((a) => (
-                    <button
-                      key={a.id}
-                      role="radio"
-                      aria-checked={addressId === a.id}
-                      onClick={() => setAddressId(a.id)}
-                      className={`tap flex flex-col rounded-[14px] bg-surface px-3.5 py-3 text-left ${addressId === a.id ? "border-2 border-gold" : "border border-line"}`}
-                    >
-                      <span className="text-[13px] font-semibold">{a.label} · {a.line}</span>
-                      <span className="text-xs text-muted">{a.area}, {a.emirate}</span>
-                    </button>
-                  ))}
-                  <button onClick={() => setAddressId("")} className={`tap rounded-[14px] px-3.5 py-3 text-left text-[13px] font-semibold ${addressId === "" ? "border-2 border-gold bg-surface" : "border border-dashed border-line"}`}>
-                    + New address
-                  </button>
-                </div>
-              )}
-              {addressId === "" && (
-                <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface p-3.5">
-                  <label className="flex flex-col gap-1 text-xs font-semibold">
-                    Emirate
-                    <select value={newAddr.emirate} onChange={(e) => setNewAddr({ ...newAddr, emirate: e.target.value })} className="h-11 rounded-[10px] border border-line bg-surface px-2.5 font-normal">
-                      {EMIRATES.map((e) => <option key={e}>{e}</option>)}
-                    </select>
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs font-semibold">
-                    Area
-                    <input value={newAddr.area} onChange={(e) => setNewAddr({ ...newAddr, area: e.target.value })} placeholder="e.g. Al Majaz 2" className="h-11 rounded-[10px] border border-line px-2.5 font-normal" />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs font-semibold">
-                    Building / villa, street
-                    <input value={newAddr.line} onChange={(e) => setNewAddr({ ...newAddr, line: e.target.value })} placeholder="e.g. Villa 14, Street 21" className="h-11 rounded-[10px] border border-line px-2.5 font-normal" />
-                  </label>
-                </div>
-              )}
-            </>
+            <fieldset className={card}>
+              <legend className="float-left mb-1 w-full font-bold">Where to?</legend>
+              <div className="clear-both">
+                {addresses.map((a) => <Pick key={a.id} name="address" on={addressId === a.id} pick={() => setAddressId(a.id)}>{a.line}, {a.area}, {a.emirate}</Pick>)}
+                {addresses.length > 0 && <Pick name="address" on={addressId === ""} pick={() => setAddressId("")}>Another address</Pick>}
+                {addressId === "" && (
+                  <div className="mt-2 flex flex-col gap-3 text-sm font-bold">
+                    <label className="flex flex-col gap-1.5">Emirate<select value={newAddr.emirate} onChange={(e) => setNewAddr({ ...newAddr, emirate: e.target.value })} className={input}>{EMIRATES.map((e) => <option key={e}>{e}</option>)}</select></label>
+                    <label className="flex flex-col gap-1.5">Area<input value={newAddr.area} onChange={(e) => setNewAddr({ ...newAddr, area: e.target.value })} autoComplete="address-level2" placeholder="Al Majaz 2" className={input} /></label>
+                    <label className="flex flex-col gap-1.5">Building or villa, and street<input value={newAddr.line} onChange={(e) => setNewAddr({ ...newAddr, line: e.target.value })} autoComplete="street-address" placeholder="Villa 14, Street 21" className={input} /></label>
+                  </div>
+                )}
+              </div>
+            </fieldset>
           )}
-
-          <h2 className="mt-1 text-sm font-bold">Payment</h2>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Payment">
-            {(Object.keys(PAYMENT) as PaymentOption[]).map((k) => (
-              <button
-                key={k}
-                role="radio"
-                aria-checked={payment === k}
-                onClick={() => setPayment(k)}
-                className={`tap h-12 rounded-xl bg-surface text-[13px] ${payment === k ? "border-2 border-gold font-bold" : "border border-line font-semibold"}`}
-              >
-                {PAYMENT[k]}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-col gap-1.5 px-0.5 pt-1 text-[13px]">
-            <div className="flex justify-between"><span className="text-muted">Items ({sellerCount} seller{sellerCount === 1 ? "" : "s"})</span><span>{formatAed(items)}</span></div>
-            <div className="flex justify-between"><span className="text-muted">Delivery</span><span>{fee ? formatAed(fee) : "Free"}</span></div>
-            <div className="flex justify-between"><span className="text-muted">Includes VAT 5%</span><span>{formatAed(vatIncluded(total))}</span></div>
-          </div>
-          {payment !== "cod" && (
-            <p className="rounded-xl bg-gold-soft px-3 py-2.5 text-xs text-gold-text">Online payment is being set up — your order is saved and the seller will confirm payment with you.</p>
-          )}
-          {error && <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2.5 text-sm text-bad">{error}</p>}
+          <fieldset className={card}>
+            <legend className="float-left mb-1 w-full font-bold">Pay with</legend>
+            <div className="clear-both">
+              <Pick name="pay" on={payment === "cod"} pick={() => setPayment("cod")}>{allFitted || how === "pickup" ? "Cash at the shop" : "Cash when you get it"}</Pick>
+              <p className="text-sm text-fg2">Card and Apple Pay are coming soon.</p>
+            </div>
+          </fieldset>
+          <dl className="px-0.5 text-[15px] leading-[26px] text-fg2">
+            <div className="flex justify-between"><dt>Items and fitting</dt><dd>{formatAed(items)}</dd></div>
+            <div className="flex justify-between"><dt>Delivery</dt><dd>{fee ? formatAed(fee) : "Free"}</dd></div>
+            <div className="flex justify-between"><dt>VAT 5%, already in the price</dt><dd>{formatAed(vatIncluded(total))}</dd></div>
+          </dl>
+          {error && <p role="alert" className="rounded-xl bg-bad-soft px-3.5 py-3 text-[15px] font-semibold text-bad">{error}</p>}
         </div>
-      )}
-
-      {rows.length > 0 && (
-        <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3.5 border-t border-line bg-surface safe-bottom fill-below px-5 pt-3">
-          <div className="flex flex-col">
-            <span className="text-xs text-muted">Total</span>
-            <span className="text-xl font-bold">{formatAed(total)}</span>
-          </div>
+        <div className="safe-bottom fill-below fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-4 border-t border-line bg-surface px-5 pt-3 md:static md:mt-5 md:max-w-none md:translate-x-0 md:rounded-2xl md:border-0 md:pb-3">
+          <div aria-live="polite" className="flex-none"><span className="block text-[13px] text-fg2">Total</span><span className="block whitespace-nowrap font-display text-xl font-bold">{formatAed(total)}</span></div>
           {loggedIn ? (
-            <button onClick={place} disabled={placing} className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-gold text-[15px] font-bold text-on-gold disabled:opacity-60">
-              {placing ? "Placing…" : "Place order"}
-            </button>
+            <button type="button" onClick={place} disabled={placing || !ready} className={`${BTN} flex-1 bg-gold text-on-gold disabled:opacity-60`}>{placing ? "Placing…" : "Place order"}</button>
           ) : (
-            <Link href="/login?next=/cart" className="tap flex h-[52px] flex-1 items-center justify-center rounded-full bg-fg text-[15px] font-bold text-ground">
-              Log in to place order
-            </Link>
+            <Link href="/login?next=/cart" className={`${BTN} flex-1 bg-gold text-on-gold`}>Log in to order</Link>
           )}
         </div>
-      )}
+      </div>
     </main>
+  );
+}
+
+function Undo({ name, undo }: { name: string; undo: () => void }) {
+  return (
+    <div role="status" className="pop mt-1 flex min-h-[52px] items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 text-[15px]">
+      <span className="line-clamp-1">{name} removed</span>
+      <button type="button" onClick={undo} className="min-h-11 flex-none font-bold text-gold-text">Undo</button>
+    </div>
   );
 }

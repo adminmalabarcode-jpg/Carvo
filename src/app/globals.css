@@ -14,7 +14,14 @@
   --color-gold-text: var(--c-gold-text);
   --color-ok: var(--c-ok);
   --color-bad: var(--c-bad);
-  --color-on-gold: #0b0b0d;
+  --color-on-gold: #17130a;
+  --color-fg2: var(--c-fg2);
+  --color-ctl: var(--c-ctl);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-bad-soft: var(--c-bad-soft);
+  --color-tile: var(--c-tile);
+  --color-st: var(--st);
+  --color-st2: var(--st2);
   --color-amber: var(--c-gold);
   --color-amber-soft: var(--c-gold-soft);
   --font-sans: "Manrope", system-ui, sans-serif;
@@ -23,54 +30,45 @@
 
 /* Themes. Dark is the default; the saved choice ("light" / "dark") is put on <html data-theme> before the page paints
    (see components/theme.tsx). With no saved choice the phone's own setting decides. */
-:root, [data-theme="dark"], .scheme-dark {
-  --c-ground: #0a0a0c; --c-ink: #070708; --c-ink-2: #1b1c21;
-  --c-surface: #141518; --c-surface-2: #1b1c21; --c-line: #26272d;
-  --c-fg: #f3efe6; --c-muted: #9c988e;
-  --c-gold: #d6b36a; --c-gold-soft: #241f15; --c-gold-text: #e5c886;
-  --c-ok: #6ee7b7; --c-bad: #fca5a5;
-  --c-glass: rgba(20, 21, 24, 0.62); --c-glass-line: rgba(255, 255, 255, 0.1);
-  --c-bar: rgba(13, 14, 16, 0.9); --c-shadow: rgba(0, 0, 0, 0.8);
-  --c-strip: #070708; --c-grad-a: #f1dca6; --c-grad-b: #c99b4a; --c-chart: #d6b36a;
+:root, [data-theme="dark"] {
+  --c-ground: #0e0f12; --c-ink: #0e0f12; --c-ink-2: #22252c;
+  --c-surface: #181a1f; --c-surface-2: #22252c; --c-line: #30343d; --c-ctl: #7b808b;
+  --c-fg: #f5f3ee; --c-fg2: #bfc1c7; --c-muted: #9a9ea8;
+  --c-gold: #e3b95c; --c-gold-soft: #2b2516; --c-gold-text: #e8c371;
+  --c-ok: #6bdcb0; --c-ok-soft: #14302a; --c-bad: #ff9f93; --c-bad-soft: #3b1c1b; --c-tile: #d3d7dd;
+  --c-glass: #181a1f; --c-glass-line: #30343d; --c-bar: #181a1f; --c-shadow: rgba(0, 0, 0, 0.6);
+  --c-strip: #0e0f12; --c-chart: #e3b95c;
+  --s1: #121a2b; --s2: #3b3a52; --s3: #a5684e; --d1: #5b4148; --d2: #3e2e37; --d3: #292028; --road: #101116; --mark: #6a6670;
+  --st: #f5f3ee; --st2: #d5d6de;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-  --c-ground: #f6f3ec; --c-ink: #ece7dc; --c-ink-2: #e4ded1;
-  --c-surface: #ffffff; --c-surface-2: #f1ede4; --c-line: #e2dbcc;
-  --c-fg: #1a1814; --c-muted: #6b665c;
-  --c-gold: #c9a24f; --c-gold-soft: #f4ead3; --c-gold-text: #8a6620;
-  --c-ok: #047857; --c-bad: #b91c1c;
-  --c-glass: rgba(255, 255, 255, 0.72); --c-glass-line: rgba(26, 24, 20, 0.1);
-  --c-bar: rgba(255, 255, 255, 0.92); --c-shadow: rgba(60, 45, 15, 0.18);
+  --c-ground: #f2f3f5; --c-ink: #f2f3f5; --c-ink-2: #e9ebef;
+  --c-surface: #ffffff; --c-surface-2: #e9ebef; --c-line: #d9dce2; --c-ctl: #767c88;
+  --c-fg: #15171c; --c-fg2: #454a55; --c-muted: #5f6572;
+  --c-gold: #e0b04a; --c-gold-soft: #fbf1d9; --c-gold-text: #7a5500;
+  --c-ok: #0a6547; --c-ok-soft: #ddf3e9; --c-bad: #a32318; --c-bad-soft: #fce6e3; --c-tile: #e6e9ed;
+  --c-glass: #ffffff; --c-glass-line: #d9dce2; --c-bar: #ffffff; --c-shadow: rgba(20, 24, 34, 0.14);
   /* iPhone shows white status-bar text over the app, so the strip under it stays dark */
-  --c-strip: #1a1814; --c-grad-a: #b58a33; --c-grad-b: #7d5a17; --c-chart: #a8812f;
+  --c-strip: #15171c; --c-chart: #e0b04a;
+  --s1: #bbd8ea; --s2: #dce8ea; --s3: #f7e3c4; --d1: #e8c899; --d2: #dbb07a; --d3: #c99a62; --road: #7c7a7c; --mark: #e9e4da;
+  --st: #15171c; --st2: #2e3540;
   color-scheme: light;
   }
 }
 [data-theme="light"] {
-  --c-ground: #f6f3ec; --c-ink: #ece7dc; --c-ink-2: #e4ded1;
-  --c-surface: #ffffff; --c-surface-2: #f1ede4; --c-line: #e2dbcc;
-  --c-fg: #1a1814; --c-muted: #6b665c;
-  --c-gold: #c9a24f; --c-gold-soft: #f4ead3; --c-gold-text: #8a6620;
-  --c-ok: #047857; --c-bad: #b91c1c;
-  --c-glass: rgba(255, 255, 255, 0.72); --c-glass-line: rgba(26, 24, 20, 0.1);
-  --c-bar: rgba(255, 255, 255, 0.92); --c-shadow: rgba(60, 45, 15, 0.18);
+  --c-ground: #f2f3f5; --c-ink: #f2f3f5; --c-ink-2: #e9ebef;
+  --c-surface: #ffffff; --c-surface-2: #e9ebef; --c-line: #d9dce2; --c-ctl: #767c88;
+  --c-fg: #15171c; --c-fg2: #454a55; --c-muted: #5f6572;
+  --c-gold: #e0b04a; --c-gold-soft: #fbf1d9; --c-gold-text: #7a5500;
+  --c-ok: #0a6547; --c-ok-soft: #ddf3e9; --c-bad: #a32318; --c-bad-soft: #fce6e3; --c-tile: #e6e9ed;
+  --c-glass: #ffffff; --c-glass-line: #d9dce2; --c-bar: #ffffff; --c-shadow: rgba(20, 24, 34, 0.14);
   /* iPhone shows white status-bar text over the app, so the strip under it stays dark */
-  --c-strip: #1a1814; --c-grad-a: #b58a33; --c-grad-b: #7d5a17; --c-chart: #a8812f;
+  --c-strip: #15171c; --c-chart: #e0b04a;
+  --s1: #bbd8ea; --s2: #dce8ea; --s3: #f7e3c4; --d1: #e8c899; --d2: #dbb07a; --d3: #c99a62; --road: #7c7a7c; --mark: #e9e4da;
+  --st: #15171c; --st2: #2e3540;
   color-scheme: light;
-}
-/* parts that sit on photos stay dark in both themes */
-.scheme-dark {
-  --c-ground: #0a0a0c; --c-ink: #070708; --c-ink-2: #1b1c21;
-  --c-surface: #141518; --c-surface-2: #1b1c21; --c-line: #26272d;
-  --c-fg: #f3efe6; --c-muted: #9c988e;
-  --c-gold: #d6b36a; --c-gold-soft: #241f15; --c-gold-text: #e5c886;
-  --c-ok: #6ee7b7; --c-bad: #fca5a5;
-  --c-glass: rgba(20, 21, 24, 0.62); --c-glass-line: rgba(255, 255, 255, 0.1);
-  --c-bar: rgba(13, 14, 16, 0.9); --c-shadow: rgba(0, 0, 0, 0.8);
-  --c-strip: #070708; --c-grad-a: #f1dca6; --c-grad-b: #c99b4a; --c-chart: #d6b36a;
-  color-scheme: dark;
 }
 
 html,
@@ -83,29 +81,14 @@ body { transition: background-color 0.25s ease, color 0.25s ease; }
 
 /* ---------- motion ---------- */
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes bob { 50% { transform: translateY(-1.5px); } }
 @keyframes road { to { background-position: -80px 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes drivein { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: none; } }
-@keyframes cruise { from { transform: translateX(0); } to { transform: translateX(var(--cruise, 190px)); } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fadein { to { opacity: 1; } }
-@keyframes glow { 50% { opacity: 0.45; } }
-@keyframes city { to { transform: translateX(-50%); } }
 /* opacity only: a transform here would stop fixed bars (tab bar, buy bar) sticking to the screen */
 @keyframes pagein { from { opacity: 0; } to { opacity: 1; } }
 
 .wheel { transform-box: fill-box; transform-origin: center; animation: spin 0.7s linear infinite; }
-.bob { animation: bob 0.45s ease-in-out infinite; }
 .road { background: repeating-linear-gradient(90deg, var(--c-gold) 0 28px, transparent 28px 80px); animation: road 0.45s linear infinite; }
-.drive-in { animation: drivein 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.cruise { animation: cruise 5s ease-in-out infinite alternate; }
-.draw { stroke-dasharray: 620; stroke-dashoffset: 620; animation: draw 1.6s ease-out forwards; }
-.fade-late { opacity: 0; animation: fadein 0.6s 1.5s forwards; }
-.glow { animation: glow 1.6s ease-in-out infinite; }
-.city { animation: city 14s linear infinite; }
-@keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
-.kenburns { animation: kenburns 9s ease-out both; }
 .page { animation: pagein 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
 .stagger > * { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -123,48 +106,51 @@ body { transition: background-color 0.25s ease, color 0.25s ease; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .draw { stroke-dashoffset: 0; }
-  .fade-late { opacity: 1; }
   .intro-logo, .intro-tag { opacity: 1; transform: none; }
-  .intro-car { transform: translateX(calc(50vw - 85px)); }
+  .intro-car { transform: translateX(calc(50vw - 95px)); }
 }
 
 /* ---------- launch intro (components/splash.tsx) ---------- */
 @keyframes introcar {
   0% { transform: translateX(-200px); }
-  38% { transform: translateX(calc(50vw - 85px)); }
-  62% { transform: translateX(calc(50vw - 85px)); }
+  38% { transform: translateX(calc(50vw - 95px)); }
+  62% { transform: translateX(calc(50vw - 95px)); }
   100% { transform: translateX(calc(100vw + 40px)); }
 }
 @keyframes introlog { 0%, 30% { opacity: 0; transform: translateY(16px) scale(0.9); } 55% { opacity: 1; transform: none; } 100% { opacity: 1; } }
 @keyframes introtag { 0%, 50% { opacity: 0; } 70%, 100% { opacity: 1; } }
-@keyframes introspeed { 0%, 60% { opacity: 0; } 70%, 100% { opacity: 1; } }
-@keyframes introcity { to { transform: translateX(-40%); } }
-@keyframes introglow { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
 .intro-car { left: 0; animation: introcar 2.4s cubic-bezier(0.45, 0, 0.25, 1) both; }
 .intro-logo { margin-top: -18vh; animation: introlog 2.4s ease both; }
 .intro-tag { animation: introtag 2.4s ease both; }
-.intro-speed { animation: introspeed 2.4s ease both; }
-.intro-city { animation: introcity 6s linear both; }
-.intro-glow { animation: introglow 1.6s ease both; }
 
 /* ---------- app shell ---------- */
 html, body { overscroll-behavior-y: none; }
 .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 .safe-top { padding-top: env(safe-area-inset-top); }
-/* the seller panel uses the full screen width on tablets and computers */
-html:has(.seller-shell) .app-frame { max-width: none; box-shadow: none; }
+/* phones get one column; the shop and the panels use the full width on tablets and computers */
+@media (min-width: 768px) { .app-frame { max-width: none; box-shadow: none; } }
+.pop { animation: fadein2 0.3s ease-out; }
+@keyframes fadein2 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes arrive { from { transform: translateX(-110%); } to { transform: none; } }
+.arrive { animation: arrive 1.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes roll { from { transform: rotate(-900deg); } to { transform: none; } }
+.arrive .roll { animation: roll 1.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+.grow { transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@layer base { :focus-visible { outline: 3px solid var(--c-fg); outline-offset: 2px; } }
+input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color: var(--c-gold-text); }
+button, select, [role="button"] { cursor: pointer; }
 /* iPhone installed apps can leave a strip under fixed bottom bars; paint the bar's colour below it */
 .fill-below::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: inherit; }
+@media (min-width: 768px) { .fill-below::after { content: none; } }
 .safe-top-strip { height: env(safe-area-inset-top); }
 /* dark screens (welcome, login, tracking header) colour the whole window, including under the home indicator */
 html:has(main.bg-ink), html:has(main.bg-ink) body { background: var(--c-ink); }
-html:has(main.scheme-dark), html:has(main.scheme-dark) body { background: #070708; }
 .safe-top-strip { background: var(--c-strip); }
-/* gold buttons and badges get a soft metallic sheen */
-.bg-gold { color: #0b0b0d; background-image: linear-gradient(135deg, #ecd398 0%, #d6b36a 45%, #b98d3f 100%); }
-.text-gold-grad { background: linear-gradient(135deg, var(--c-grad-a), var(--c-grad-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.glass { background: var(--c-glass); border-color: var(--c-glass-line); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+/* gold is flat and marks the main action or the current choice */
+.bg-gold { color: #17130a; }
+.text-gold-grad { color: inherit; }
+.glass { background: var(--c-glass); border-color: var(--c-glass-line); }
 nav, button { -webkit-user-select: none; user-select: none; }
 /* 16px inputs stop iOS Safari from zooming in on focus */
 input, select, textarea { font-size: 16px !important; }

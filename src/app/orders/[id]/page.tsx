@@ -1,115 +1,121 @@
 import Link from "next/link";
-import { Car, Road } from "@/components/car";
-import { IconHome } from "@/components/icons";
-import { BackLink } from "@/components/ui";
+import { Car, Desert, Van } from "@/components/car";
+import { IconCheck, IconStore, IconTruck, IconWrench } from "@/components/icons";
+import { BackLink, BottomNav, SiteFooter, SiteHeader } from "@/components/ui";
+import { BTN } from "@/lib/ui";
 import { getSellers } from "@/lib/catalog";
 import { formatAed } from "@/lib/format";
+import { myCar } from "@/lib/my-car";
 import { myOrder } from "@/lib/my-orders";
 import { ReviewForm } from "../review-form";
-import { DELIVERY, PAYMENT, SHIPMENT_STEPS, stepIndex, type DeliveryOption, type PaymentOption } from "@/lib/orders";
+import { SHIPMENT_STEPS, stepIndex, type DeliveryOption } from "@/lib/orders";
+
+const STOPPED = ["cancelled", "rejected", "returned"];
+const HEAD = {
+  ship: ["Waiting for the shop to say yes", "The shop is getting it ready", "Packed, waiting for the driver", "On the way to you", "Delivered"],
+  shop: ["Waiting for the shop to say yes", "The shop is getting it ready", "Ready for you at the shop", "Ready for you at the shop", "All done"],
+};
+const STEP = {
+  ship: ["Ordered", "Shop said yes", "Packed", "On the way", "Delivered"],
+  shop: ["Ordered", "Shop said yes", "Ready at the shop", "", "Done"],
+};
 
 export default async function OrderPage(props: PageProps<"/orders/[id]">) {
   const { id } = await props.params;
-  const [order, sellers] = await Promise.all([myOrder(id), getSellers()]);
+  const [order, sellers, car] = await Promise.all([myOrder(id), getSellers(), myCar()]);
 
   if (!order)
     return (
-      <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col items-center justify-center gap-3 p-8 text-center">
-        <span className="font-semibold">We couldn&apos;t find order {id}.</span>
-        <span className="text-sm text-muted">Log in with the number you ordered from.</span>
-        <Link href={`/login?next=/orders/${id}`} className="tap rounded-xl bg-fg px-5 py-3 text-sm font-bold text-ground">Log in</Link>
+      <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col items-center justify-center gap-4 p-8 text-center">
+        <div><h1 className="font-display text-xl font-bold">We can&apos;t find order {id}</h1><p className="mt-1 text-fg2">Log in with the number you ordered with.</p></div>
+        <Link href={`/login?next=/orders/${id}`} className={`${BTN} bg-gold text-on-gold`}>Log in</Link>
       </main>
     );
 
-  const shipments = order.order_shipments;
-  const lead = Math.max(0, ...shipments.map((s) => stepIndex(s.status)));
-  const allDone = shipments.every((s) => s.status === "delivered");
   const delivery = order.delivery_option as DeliveryOption;
-  const placed = new Date(order.created_at);
-  const carX = Math.round((lead / (SHIPMENT_STEPS.length - 1)) * 190);
-  const installs = shipments.flatMap((s) => s.order_items).filter((i) => i.install);
+  const kind = delivery === "pickup" ? "shop" : "ship";
+  const live = order.order_shipments.filter((s) => !STOPPED.includes(s.status));
+  // the headline follows the part that is furthest along but not finished yet
+  const open = live.filter((s) => s.status !== "delivered");
+  const lead = open.length ? Math.max(...open.map((s) => stepIndex(s.status))) : SHIPMENT_STEPS.length - 1;
+  const title = live.length ? HEAD[kind][lead] : "This order was cancelled";
+  const at = `${8 + lead * 13}%`;
 
   return (
-    <main className="page pb-10">
-      <section className="flex flex-col gap-4 bg-ink px-5 pb-5 pt-4 text-fg">
-        <div className="flex items-center gap-3">
-          <BackLink href="/orders" label="Back to orders" dark />
-          <div className="flex flex-col">
-            <h1 className="font-display text-xl font-semibold">Order #{order.id}</h1>
-            <span className="text-xs text-muted">
-              {placed.toLocaleString("en-AE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dubai" })} · {shipments.length} shipment{shipments.length > 1 ? "s" : ""}
-            </span>
+    <main className="page pb-28 md:pb-0">
+      <SiteHeader car={car?.short} />
+      <section className="relative h-[290px] overflow-hidden text-st">
+        <Desert road={54} />
+        <div className="relative mx-auto flex max-w-[640px] gap-1 px-2 pt-3 md:pt-6">
+          <BackLink href="/orders" label="Back to orders" />
+          <div className="pr-4 pt-2.5">
+            <p className="text-[15px] font-semibold text-st2">Order {order.id}</p>
+            <h1 className="mt-1 font-display text-[27px] font-bold leading-[33px] tracking-tight">{title}</h1>
           </div>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-semibold text-gold-text">{SHIPMENT_STEPS[lead].label}</span>
-          <span className="font-display text-[26px] font-semibold">
-            {allDone ? "Delivered" : delivery === "pickup" ? "Pick up from the shop" : delivery === "same-day" ? "Arriving today" : "Arriving tomorrow"}
-          </span>
-        </div>
-        <div className="relative h-14">
-          <Road className="absolute bottom-1.5 left-0 right-10 opacity-70" />
-          <div className="absolute bottom-2 left-0" style={{ transform: `translateX(${carX}px)` }}>
-            <Car width={110} label="Your delivery" moving={!allDone} />
+        {live.length > 0 && (
+          <div className="absolute inset-x-0 bottom-3.5 mx-auto max-w-[640px] px-3">
+            <div className="arrive w-[150px]" style={{ marginLeft: at }}>{kind === "ship" ? <Van className="w-full" /> : <Car width="100%" label="Your car" moving={false} />}</div>
           </div>
-          <span aria-hidden="true" className="absolute bottom-0.5 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-gold text-on-gold">
-            <IconHome size={16} />
-          </span>
-        </div>
+        )}
       </section>
 
-      <div className="stagger flex flex-col gap-3 px-5 pt-4">
-        {shipments.map((s, i) => {
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 pt-3.5">
+        {order.order_shipments.map((s) => {
           const step = stepIndex(s.status);
-          const stopped = ["cancelled", "rejected", "returned"].includes(s.status);
+          const seller = sellers.find((x) => x.id === s.seller_id);
+          const fitted = s.order_items.some((l) => l.install);
           return (
-            <div key={s.id} className="flex flex-col gap-3.5 rounded-2xl border border-line bg-surface p-4">
-              <span className="text-sm font-bold">Shipment {i + 1} · {sellers.find((x) => x.id === s.seller_id)?.name ?? "Seller"}</span>
-              {stopped ? (
-                <span className="rounded-lg bg-bad/10 px-3 py-2 text-sm font-semibold capitalize text-bad">{s.status}</span>
+            <section key={s.id} className="rounded-2xl bg-surface px-4 py-3.5">
+              <div className="flex gap-2.5">
+                {fitted ? <IconWrench /> : kind === "ship" ? <IconTruck /> : <IconStore />}
+                <div className="min-w-0">
+                  <h2 className="font-bold leading-[22px]">{seller ? `${seller.name}, ${seller.emirate}` : "Shop"}</h2>
+                  <ul className="text-sm text-fg2">{s.order_items.map((l) => <li key={l.id}>{l.qty > 1 ? `${l.qty} × ` : ""}{l.name}{l.install ? ", fitted" : ""}</li>)}</ul>
+                </div>
+              </div>
+              {STOPPED.includes(s.status) ? (
+                <p className="mt-3 rounded-xl bg-bad-soft px-3.5 py-3 font-bold text-bad">{s.status === "returned" ? "Returned" : s.status === "rejected" ? "The shop could not take this order" : "Cancelled"}</p>
               ) : (
-                <ol className="flex flex-col">
-                  {SHIPMENT_STEPS.map((st, k) => (
-                    <li key={st.status} className="flex gap-3">
-                      <div className="flex flex-col items-center">
-                        <span className={`h-3.5 w-3.5 rounded-full ${k < step ? "bg-ok" : k === step ? "bg-gold ring-4 ring-gold-soft" : "border-2 border-line"}`} />
-                        {k < SHIPMENT_STEPS.length - 1 && <span className={`h-6 w-0.5 ${k < step ? "bg-ok" : "bg-line"}`} />}
-                      </div>
-                      <span className={`-mt-0.5 text-[13px] ${k <= step ? "font-semibold" : "text-muted"}`}>{st.label}</span>
-                    </li>
-                  ))}
+                <ol className="mt-3.5">
+                  {STEP[kind].map((t, k) => {
+                    if (!t) return null;
+                    const last = k === STEP[kind].length - 1;
+                    const done = k < step || s.status === "delivered";
+                    const now = !done && (k === step || (kind === "shop" && k === 2 && step === 3));
+                    return (
+                      <li key={t} className="flex gap-3" aria-current={now ? "step" : undefined}>
+                        <span className="flex flex-col items-center">
+                          {done ? <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ok-soft text-ok"><IconCheck size={14} /></span> : <span className={`h-6 w-6 rounded-full ${now ? "border-[7px] border-gold-text" : "border-2 border-ctl"}`} />}
+                          {!last && <span className={`h-4 w-0.5 ${done ? "bg-ok" : "bg-line"}`} />}
+                        </span>
+                        <span className={`text-[15px] leading-6 ${now ? "font-bold" : done ? "" : "text-muted"}`}>{t}</span>
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
-              <ul className="flex flex-col gap-1 border-t border-line pt-3 text-xs text-muted">
-                {s.order_items.map((l) => (
-                  <li key={l.id} className="truncate">{l.qty} × {l.name}{l.install ? " + installation" : ""}</li>
-                ))}
-              </ul>
+              {fitted && !["delivered", ...STOPPED].includes(s.status) && <p className="mt-3 rounded-xl bg-gold-soft px-3.5 py-3 text-[15px] font-semibold text-gold-text">The shop calls you to agree a fitting time.</p>}
               {s.status === "delivered" && s.order_items.some((l) => l.product_id) && (
-                <div className="flex flex-col gap-2 border-t border-line pt-3">
-                  <span className="text-sm font-bold">Rate your items</span>
+                <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+                  <h3 className="font-bold">How was it?</h3>
                   {s.order_items.filter((l) => l.product_id).map((l) => {
                     const mine = order.reviews.find((r) => r.order_item_id === l.id);
                     return <ReviewForm key={l.id} itemId={l.id} name={l.name} initial={mine ? { rating: mine.rating, comment: mine.comment } : undefined} />;
                   })}
                 </div>
               )}
-            </div>
+            </section>
           );
         })}
-
-        {installs.length > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl bg-gold-soft px-4 py-3.5">
-            <span className="text-sm font-bold">Installation to book</span>
-            <span className="text-[13px] text-gold-text">The seller will call you to fix a time at their shop.</span>
-          </div>
-        )}
-
-        <div className="flex justify-between rounded-2xl border border-line bg-surface px-4 py-3.5 text-[13px]">
-          <span className="text-muted">{PAYMENT[order.payment_method as PaymentOption]} · {DELIVERY[delivery].label}</span>
-          <span className="font-bold">{formatAed(Number(order.total))}</span>
-        </div>
+        <dl className="px-1 text-[15px] leading-[26px] text-fg2">
+          <div className="flex justify-between"><dt>Ordered</dt><dd>{new Date(order.created_at).toLocaleString("en-AE", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dubai" })}</dd></div>
+          <div className="flex justify-between"><dt>Delivery</dt><dd>{Number(order.delivery_fee) ? formatAed(Number(order.delivery_fee)) : "Free"}</dd></div>
+          <div className="flex justify-between text-base font-bold text-fg"><dt>Total{order.payment_method === "cod" ? ", cash" : ""}</dt><dd>{formatAed(Number(order.total))}</dd></div>
+        </dl>
       </div>
+      <SiteFooter />
+      <BottomNav />
     </main>
   );
 }

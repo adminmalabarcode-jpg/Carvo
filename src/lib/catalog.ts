@@ -204,3 +204,8 @@ export async function getReviews(productId: string, limit = 10): Promise<Review[
     .limit(limit);
   return (data ?? []) as Review[];
 }
+
+/** Adds what a product card needs: whether it fits the chosen car, and the shop's name. */
+export function toItems(products: Product[], sellers: Seller[], vehicleId?: string | null) {
+  return products.map((p) => ({ ...p, fit: fitStatus(p, vehicleId), sellerName: sellers.find((s) => s.id === p.sellerId)?.name ?? "Souq Auto" }));
+}

@@ -80,5 +80,6 @@ export function useCart() {
 /** Saves the chosen vehicle on this device (cookie, read by server pages) and in the account if logged in. */
 export async function saveVehicle(vehicleId: string) {
   writeVehicleCookie(vehicleId);
-  await syncVehicleToAccount();
+  // The car is already kept on this device; a failed account sync must not block the shopper.
+  await syncVehicleToAccount().catch(() => {});
 }

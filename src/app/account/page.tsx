@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { IconUser } from "@/components/icons";
-import { BottomNav } from "@/components/ui";
-import { describeVehicle, getVehicle, VEHICLE_COOKIE } from "@/lib/catalog";
+import { Car, carKind } from "@/components/car";
+import { IconBox, IconHeart, IconNext, IconOut } from "@/components/icons";
+import { SavedCount } from "@/components/saved";
+import { ThemePicker } from "@/components/theme";
+import { BottomNav, SiteFooter, SiteHeader } from "@/components/ui";
+import { BTN } from "@/lib/ui";
+import { myCar } from "@/lib/my-car";
+import { myOrders } from "@/lib/my-orders";
 import { currentUser } from "@/lib/supabase/server";
 import { LogoutButton } from "./logout-button";
-import { ThemePicker } from "@/components/theme";
 
 export const metadata = { title: "Account — Souq Auto" };
 
@@ -15,50 +18,32 @@ function prettyPhone(p?: string) {
   return `+971 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`;
 }
 
+const row = "flex min-h-[58px] items-center gap-3.5";
+
 export default async function AccountPage() {
-  const jar = await cookies();
-  const [vehicle, user] = await Promise.all([getVehicle(jar.get(VEHICLE_COOKIE)?.value), currentUser()]);
-  const label = vehicle ? await describeVehicle(vehicle) : null;
-  const rows: [string, string, string][] = [
-    ["My vehicle", label ? `${label.makeModel} ${label.year}` : "Not added", "/vehicle"],
-    ["My orders", "Track and reorder", "/orders"],
-    ["Language", "English · العربية", "/account"],
-    ["Help & returns", "Chat with support", "/account"],
-  ];
+  const [car, user, orders] = await Promise.all([myCar(), currentUser(), myOrders()]);
   return (
-    <main className="page px-5 pb-28 pt-5">
-      <h1 className="mb-4 font-display text-2xl font-semibold">Account</h1>
-      <div className="stagger flex flex-col gap-3">
-        {user ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-4 text-fg">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-2"><IconUser color="var(--c-gold-text)" /></span>
-            <div className="flex flex-col">
-              <span className="text-xs text-muted">Logged in as</span>
-              <span className="font-semibold">{prettyPhone(user.phone)}</span>
-            </div>
-          </div>
-        ) : (
-          <Link href="/login?next=/account" className="tap flex h-12 items-center justify-center rounded-full bg-fg text-sm font-semibold text-ground">
-            Log in with mobile number
-          </Link>
-        )}
-        <div className="rounded-2xl border border-line bg-surface">
-          {rows.map(([k, v, href], i) => (
-            <Link key={k} href={href} className={`flex justify-between px-4 py-3.5 text-sm ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
-              <span className="font-semibold">{k}</span>
-              <span className="text-muted">{v}</span>
-            </Link>
-          ))}
+    <main className="page pb-28 md:pb-0">
+      <SiteHeader car={car?.short} />
+      <div className="mx-auto flex max-w-[640px] flex-col gap-[18px] px-5 pt-5 md:pt-9">
+        <div>
+          <h1 className="font-display text-[28px] font-bold tracking-tight">Account</h1>
+          {user && <p className="text-[15px] text-fg2">{prettyPhone(user.phone)}</p>}
         </div>
-        <section className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-4">
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold">Appearance</span>
-            <span className="text-xs text-muted">Auto follows your phone&apos;s light or dark setting</span>
-          </div>
-          <ThemePicker />
-        </section>
-        {user && <LogoutButton />}
+        {!user && <Link href="/login?next=/account" className={`${BTN} bg-gold text-on-gold`}>Log in with your mobile</Link>}
+        <Link href="/vehicle" className="tap flex items-center gap-3.5 rounded-2xl bg-surface px-4 py-3.5">
+          <span className="w-32 flex-none"><Car width="100%" kind={carKind(car?.vehicle.modelId ?? "toyota-hilux")} moving={false} label="" /></span>
+          <span className="min-w-0 flex-1"><b className="block">{car ? car.label.makeModel : "Choose your car"}</b><span className="text-sm text-fg2">{car ? `${car.label.year}, change car` : "See only parts that fit"}</span></span>
+          <IconNext color="var(--c-muted)" />
+        </Link>
+        <div className="rounded-2xl bg-surface px-4">
+          <Link href="/orders" className={`${row} border-b border-line`}><IconBox /><b className="flex-1 font-semibold">Orders</b><span className="text-sm text-fg2">{orders?.length ? orders.length : ""}</span><IconNext color="var(--c-muted)" /></Link>
+          <Link href="/saved" className={row}><IconHeart size={22} /><b className="flex-1 font-semibold">Saved parts</b><span className="text-sm text-fg2"><SavedCount /></span><IconNext color="var(--c-muted)" /></Link>
+        </div>
+        <section><h2 className="mb-2 font-bold">Appearance</h2><ThemePicker /><p className="mt-2 text-sm text-fg2">Auto follows your phone.</p></section>
+        {user && <LogoutButton icon={<IconOut />} className={`${BTN} border border-ctl disabled:opacity-60`} />}
       </div>
+      <SiteFooter />
       <BottomNav />
     </main>
   );

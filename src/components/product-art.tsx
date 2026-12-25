@@ -1,56 +1,57 @@
-// Product illustrations used until sellers upload real photos. Simple line drawings, one per product type.
-const S = { fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-
+// Product pictures used until a seller uploads a photo. One drawing per product type, on a plain studio tile.
 const ART: Record<string, React.ReactNode> = {
-  dashcam: (<g {...S}><rect x="12" y="22" width="34" height="22" rx="5" /><circle cx="29" cy="33" r="7" /><circle cx="29" cy="33" r="2.5" /><path d="M46 28h6l2 6h-8" /><path d="M24 22v-6h10v6" /></g>),
-  screen: (<g {...S}><rect x="8" y="16" width="48" height="30" rx="4" /><path d="M14 40h10M30 40h4M40 40h10" /><path d="M14 22h16v12H14zM36 23h14M36 28h10" /><path d="M26 46v4h12v-4" /></g>),
-  sensor: (<g {...S}><circle cx="22" cy="32" r="8" /><circle cx="22" cy="32" r="3" /><path d="M36 24c4 4 4 12 0 16M42 19c7 7 7 19 0 26M48 14c10 10 10 26 0 36" /></g>),
-  camera: (<g {...S}><rect x="14" y="20" width="30" height="20" rx="4" /><circle cx="29" cy="30" r="6" /><path d="M44 26l8-4v16l-8-4" /><path d="M22 40v6h14v-6" /></g>),
-  charger: (<g {...S}><rect x="22" y="12" width="20" height="30" rx="6" /><path d="M27 20h4M33 20h4M27 26h4M33 26h4" /><path d="M28 42v6h8v-6" /><path d="M32 48v6" /><path d="M34 31l-4 5h5l-4 5" /></g>),
-  phone: (<g {...S}><rect x="22" y="10" width="20" height="36" rx="4" /><path d="M29 41h6" /><path d="M16 22h6M42 22h6M16 32h6M42 32h6" /><path d="M32 46v8M24 54h16" /></g>),
-  inflator: (<g {...S}><rect x="14" y="18" width="26" height="32" rx="6" /><circle cx="27" cy="30" r="6" /><path d="M27 30l3-3" /><path d="M40 26h6c4 0 6 3 6 6v10" /><path d="M20 44h14" /></g>),
-  battery: (<g {...S}><rect x="10" y="20" width="44" height="28" rx="4" /><path d="M18 20v-5h8v5M38 20v-5h8v5" /><path d="M18 32h8M22 28v8M38 32h8" /></g>),
-  mats: (<g {...S}><path d="M14 14h22l4 8v28a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" /><path d="M20 22h14M20 30h14M20 38h14M20 46h14" /><path d="M44 24h8v26a4 4 0 0 1-4 4h-4" /></g>),
-  seat: (<g {...S}><path d="M22 10h14a4 4 0 0 1 4 4v22H20V14a4 4 0 0 1 2-4z" /><path d="M16 36h30a4 4 0 0 1 4 4v4H14v-4a2 2 0 0 1 2-4z" /><path d="M22 44v8M44 44v8M26 18h10M26 24h10" /></g>),
-  sunshade: (<g {...S}><path d="M8 40c6-16 42-16 48 0" /><path d="M14 38l4-12M24 34l2-13M34 34l-1-13M44 37l-4-12" /><circle cx="48" cy="16" r="5" /><path d="M48 6v3M58 16h-3M55 9l-2 2" /></g>),
-  steering: (<g {...S}><circle cx="32" cy="32" r="20" /><circle cx="32" cy="32" r="16" /><circle cx="32" cy="32" r="5" /><path d="M16 30h11M37 30h11M32 37v11" /></g>),
-  perfume: (<g {...S}><path d="M22 26h20v22a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" /><path d="M28 26v-6h8v6M26 14h12" /><path d="M24 38c4 2 12 2 16 0" /></g>),
-  organizer: (<g {...S}><path d="M8 24h48v24H8z" /><path d="M24 24v24M40 24v24" /><path d="M12 24l4-8h32l4 8" /><path d="M28 32h8" /></g>),
-  foglight: (<g {...S}><circle cx="22" cy="32" r="12" /><circle cx="22" cy="32" r="6" /><path d="M38 24h16M38 32h18M38 40h16" /></g>),
-  bulb: (<g {...S}><path d="M20 26a12 12 0 0 1 24 0c0 6-4 8-5 13H25c-1-5-5-7-5-13z" /><path d="M26 44h12M27 49h10M29 54h6" /><path d="M32 8v-2M48 14l2-2M16 14l-2-2" /></g>),
-  lightbar: (<g {...S}><rect x="6" y="24" width="52" height="14" rx="4" /><circle cx="16" cy="31" r="3" /><circle cx="26" cy="31" r="3" /><circle cx="38" cy="31" r="3" /><circle cx="48" cy="31" r="3" /><path d="M14 38v8M50 38v8" /></g>),
-  ambient: (<g {...S}><path d="M8 40c10-12 16 6 26-6s16-4 22-6" /><path d="M8 48c10-12 16 6 26-6s16-4 22-6" opacity=".5" /><circle cx="18" cy="18" r="3" /><circle cx="32" cy="14" r="3" /><circle cx="46" cy="18" r="3" /></g>),
-  bottle: (<g {...S}><path d="M24 22h16v28a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z" /><path d="M28 22v-6h8v6M30 10h4v6h-4z" /><path d="M24 34h16" /><path d="M46 20l4-4M48 28h5" /></g>),
-  cloth: (<g {...S}><path d="M12 18h34l6 6v22H18l-6-6z" /><path d="M12 18v22M46 18v6h6" /><path d="M20 28c6 3 14-3 20 0M20 36c6 3 14-3 20 0" /></g>),
-  spray: (<g {...S}><path d="M22 26h18v24a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z" /><path d="M26 26v-8h10l6 4h-6" /><path d="M46 16h2M48 22h3M46 28h2" /><path d="M22 38h18" /></g>),
-  vacuum: (<g {...S}><path d="M14 30h22a6 6 0 0 1 6 6v0a6 6 0 0 1-6 6H14z" /><path d="M42 34h8l4 12" /><path d="M20 42v8h10v-8" /><path d="M14 30v12" /></g>),
-  polisher: (<g {...S}><ellipse cx="30" cy="44" rx="18" ry="6" /><path d="M24 38V26h12v12" /><path d="M36 30h14a4 4 0 0 1 4 4" /><path d="M20 22h20" /></g>),
-  tint: (<g {...S}><path d="M10 44l8-24h28l8 24z" /><path d="M18 20l6 24M30 20v24M42 20l-6 24" opacity=".5" /><path d="M10 44h44" /></g>),
-  shield: (<g {...S}><path d="M32 8l18 6v14c0 12-8 20-18 24-10-4-18-12-18-24V14z" /><path d="M24 30l6 6 10-12" /></g>),
-  cover: (<g {...S}><path d="M8 44l6-14c2-4 6-6 10-6h16c4 0 8 2 10 6l6 14" /><path d="M8 44h48" /><path d="M14 44c0-6 4-8 8-8M42 36c4 0 8 2 8 8" /><path d="M20 24c4-6 20-6 24 0" opacity=".5" /></g>),
-  roofrack: (<g {...S}><path d="M8 26h48" /><path d="M12 26v-6h40v6M20 20v6M32 20v6M44 20v6" /><path d="M10 46l6-12h32l6 12z" /><circle cx="18" cy="48" r="3" /><circle cx="46" cy="48" r="3" /></g>),
-  step: (<g {...S}><path d="M8 26h48l-4 10H12z" /><path d="M16 36v8M48 36v8" /><path d="M16 30h4M28 30h4M40 30h4" /></g>),
-  mudflap: (<g {...S}><path d="M20 10h24v36l-6 8H26l-6-8z" /><path d="M26 18h12M26 26h12M26 34h12" /></g>),
-  oil: (<g {...S}><path d="M16 18h24l8 8v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z" /><path d="M40 18v-6h-8v6" /><path d="M24 34c0-4 4-8 4-8s4 4 4 8a4 4 0 0 1-8 0z" /></g>),
-  filter: (<g {...S}><rect x="10" y="18" width="44" height="28" rx="3" /><path d="M16 18v28M22 18v28M28 18v28M34 18v28M40 18v28M46 18v28" /></g>),
-  wiper: (<g {...S}><path d="M10 46L50 14" /><path d="M14 50L54 18" /><path d="M46 12l8 4-2 4" /><path d="M12 44l-2 6" /></g>),
-  brake: (<g {...S}><circle cx="32" cy="32" r="20" /><circle cx="32" cy="32" r="6" /><path d="M14 22c4-8 12-12 18-12" strokeWidth="5" /><circle cx="32" cy="18" r="1.5" /><circle cx="44" cy="36" r="1.5" /><circle cx="22" cy="40" r="1.5" /></g>),
+  dashcam: (<><path d="M58 14h24l5 14H53z" fill="#4A4F5A"/><path d="M66 26h8v10h-8z" fill="#2A2D34"/><rect x="26" y="34" width="88" height="54" rx="12" fill="#1C1E24"/><path d="M38 34h64a12 12 0 0 1 12 12v4H26v-4a12 12 0 0 1 12-12z" fill="#343842"/><circle cx="62" cy="63" r="22" fill="#0B0C0F" stroke="#5C626E" strokeWidth="3"/><circle cx="62" cy="63" r="13" fill="#1E2B44"/><circle cx="62" cy="63" r="6" fill="#0A0D14"/><path d="M53 55a12 12 0 0 1 9-4" stroke="#9DB4DC" strokeWidth="3" fill="none" strokeLinecap="round"/><circle cx="99" cy="60" r="3" fill="#E4483B"/><path d="M93 74h13" stroke="#6B717D" strokeWidth="3" strokeLinecap="round"/><rect x="112" y="78" width="34" height="26" rx="7" fill="#262930"/><circle cx="129" cy="91" r="8" fill="#0B0C0F" stroke="#5C626E" strokeWidth="2"/><circle cx="129" cy="91" r="3.500" fill="#2A3B5C"/></>),
+  mats: (<><path d="M18 26q0-6 6-6h40q5 0 6 5l6 64q0 7-7 7H20q-7 0-7-7z" fill="#24262C"/><path d="M22 28h42l6 60H19z" fill="#34373F"/><path d="M22 40l45 38M22 58l33 29M35 28l33 28M52 28l14 12M20 78l46-40M20 60l37-32M36 87l32-27" stroke="#5A5F6A" strokeWidth="1.500"/><path d="M142 26q0-6-6-6H96q-5 0-6 5l-6 64q0 7 7 7h49q7 0 7-7z" fill="#24262C"/><path d="M138 28H96l-6 60h51z" fill="#34373F"/><path d="M138 40L93 78M138 58l-33 29M125 28L92 56M108 28L94 40M140 78L94 38M140 60l-37-32M124 87L92 60" stroke="#5A5F6A" strokeWidth="1.500"/></>),
+  foglight: (<><path d="M20 98h34l-6-16H26z" fill="#4A4F5A"/><circle cx="50" cy="56" r="33" fill="#1C1E24"/><circle cx="50" cy="56" r="26" fill="#7E8590"/><circle cx="50" cy="56" r="23" fill="#EAF0F8"/><path d="M50 33v46M29 47h42M29 65h42" stroke="#A8B0BD" strokeWidth="2"/><circle cx="50" cy="56" r="8" fill="#FFF2C2"/><path d="M106 98h34l-6-16h-22z" fill="#4A4F5A"/><circle cx="112" cy="56" r="33" fill="#1C1E24"/><circle cx="112" cy="56" r="26" fill="#7E8590"/><circle cx="112" cy="56" r="23" fill="#EAF0F8"/><path d="M112 33v46M91 47h42M91 65h42" stroke="#A8B0BD" strokeWidth="2"/><circle cx="112" cy="56" r="8" fill="#FFF2C2"/></>),
+  roofrack: (<><path d="M44 34h104l-30 50H12z" fill="none" stroke="#24262C" strokeWidth="7" strokeLinejoin="round"/><path d="M60 36L30 82M80 36L50 82M100 36L70 82M120 36L90 82" stroke="#5C626E" strokeWidth="5"/><path d="M12 84v12M118 84v12M148 34v12M44 34v8" stroke="#24262C" strokeWidth="7" strokeLinecap="round"/><path d="M47 32h98" stroke="#9AA0AB" strokeWidth="2"/></>),
+  bottle: (<><rect x="78" y="30" width="58" height="72" rx="4" fill="#1C1E24"/><path d="M120 30h12a4 4 0 0 1 4 4v64a4 4 0 0 1-4 4h-12z" fill="#0E0F12"/><path d="M88 44h22M88 52h14" stroke="#E3B95C" strokeWidth="3" strokeLinecap="round"/><rect x="38" y="18" width="20" height="18" rx="3" fill="#2A2D34"/><path d="M32 46q0-10 10-10h12q10 0 10 10v50q0 6-6 6H38q-6 0-6-6z" fill="#3F6078"/><path d="M52 36h2q10 0 10 10v50q0 6-6 6h-6z" fill="#2C475B"/><rect x="32" y="56" width="32" height="26" fill="#F0F1F3"/><path d="M38 64h20M38 72h13" stroke="#2A2D34" strokeWidth="3"/></>),
+  seat: (<><rect x="58" y="8" width="36" height="20" rx="8" fill="#B98F63"/><path d="M68 26v8M84 26v8" stroke="#5C626E" strokeWidth="4"/><path d="M52 40q2-8 10-8h28q8 0 10 8l6 40H46z" fill="#CDA376"/><path d="M52 40q2-8 10-8h4l-4 48H46zM100 40q-2-8-10-8h-4l4 48h16z" fill="#A97D52"/><path d="M40 80h72q8 0 8 9v6q0 8-8 8H40q-8 0-8-8v-6q0-9 8-9z" fill="#CDA376"/><path d="M32 92h88v3q0 8-8 8H40q-8 0-8-8z" fill="#94693F"/><path d="M76 34v44" stroke="#A97D52" strokeWidth="2"/></>),
+  screen: (<><rect x="14" y="16" width="132" height="76" rx="8" fill="#1c1e24"/><rect x="21" y="23" width="118" height="62" rx="4" fill="#22304a"/><path d="M21 27q0-4 4-4h44v62H25q-4 0-4-4z" fill="#3f6078"/><path d="M28 80L46 52L56 62L69 36" stroke="#e3b95c" strokeWidth="4" fill="none"/><circle cx="69" cy="36" r="5" fill="#f0f1f3"/><rect x="79" y="32" width="22" height="20" rx="5" fill="#6bdcb0"/><rect x="108" y="32" width="22" height="20" rx="5" fill="#e3b95c"/><rect x="79" y="58" width="51" height="18" rx="5" fill="#f0f1f3"/><path d="M62 92h36l6 12H56z" fill="#4a4f5a"/></>),
+  sensor: (<><circle cx="46" cy="62" r="26" fill="#1c1e24"/><circle cx="46" cy="62" r="17" fill="#4a4f5a"/><circle cx="46" cy="62" r="9" fill="#1c1e24"/><path d="M84 42q12 20 0 40M100 32q20 30 0 60M116 22q28 40 0 80" stroke="#4a4f5a" strokeWidth="6" fill="none" strokeLinecap="round"/></>),
+  camera: (<><path d="M62 78h32v14H62z" fill="#4a4f5a"/><rect x="48" y="88" width="60" height="10" rx="4" fill="#2a2d34"/><rect x="34" y="28" width="76" height="54" rx="14" fill="#1c1e24"/><circle cx="72" cy="55" r="20" fill="#0b0c0f" stroke="#5c626e" strokeWidth="3"/><circle cx="72" cy="55" r="11" fill="#22304a"/><path d="M64 48a10 10 0 0 1 8-3" stroke="#9db4dc" strokeWidth="3" fill="none" strokeLinecap="round"/><path d="M110 48c22 0 14 34 34 34" stroke="#2a2d34" strokeWidth="5" fill="none"/></>),
+  charger: (<><path d="M56 16h48q8 0 8 8v30H48V24q0-8 8-8z" fill="#1c1e24"/><rect x="58" y="26" width="16" height="9" rx="4" fill="#e3b95c"/><rect x="86" y="26" width="16" height="9" rx="4" fill="#e3b95c"/><path d="M54 54h52l-6 34H60z" fill="#4a4f5a"/><path d="M66 88h28v8H66z" fill="#2a2d34"/><rect x="74" y="96" width="12" height="10" rx="3" fill="#9aa0ab"/></>),
+  phone: (<><path d="M70 86h20v14H70z" fill="#4a4f5a"/><rect x="52" y="98" width="56" height="8" rx="4" fill="#2a2d34"/><path d="M38 40h10v26H38zM112 40h10v26h-10z" fill="#4a4f5a"/><rect x="50" y="10" width="60" height="80" rx="10" fill="#1c1e24"/><rect x="55" y="16" width="50" height="68" rx="6" fill="#3f6078"/><path d="M84 34L70 54h10l-4 16 16-22H82z" fill="#f0f1f3"/></>),
+  inflator: (<><rect x="40" y="14" width="56" height="88" rx="14" fill="#1c1e24"/><rect x="48" y="24" width="40" height="28" rx="6" fill="#22304a"/><path d="M56 44h8M68 32v12M76 32h6v12h-6z" stroke="#6bdcb0" strokeWidth="3" fill="none"/><circle cx="58" cy="68" r="6" fill="#e3b95c"/><circle cx="78" cy="68" r="6" fill="#4a4f5a"/><path d="M96 30c34-4 34 26 22 40s-4 28 12 24" stroke="#4a4f5a" strokeWidth="7" fill="none" strokeLinecap="round"/></>),
+  battery: (<><rect x="40" y="16" width="22" height="14" rx="3" fill="#c5392f"/><rect x="98" y="16" width="22" height="14" rx="3" fill="#4a4f5a"/><rect x="24" y="28" width="112" height="72" rx="8" fill="#1c1e24"/><path d="M24 48h112v32H24z" fill="#e3b95c"/><path d="M44 64h16M52 56v16M100 64h16" stroke="#17130a" strokeWidth="5"/></>),
+  sunshade: (<><path d="M14 88Q30 26 80 26T146 88Q80 72 14 88Z" fill="#c9cdd4"/><path d="M80 26V76M80 26L46 80M80 26L114 80M80 26L26 85M80 26L134 85" stroke="#8d939d" strokeWidth="3"/><path d="M14 88Q80 72 146 88" stroke="#1c1e24" strokeWidth="5" fill="none"/><path d="M80 76v24" stroke="#4a4f5a" strokeWidth="6" strokeLinecap="round"/></>),
+  steering: (<><circle cx="80" cy="58" r="42" fill="none" stroke="#1c1e24" strokeWidth="13"/><circle cx="80" cy="58" r="42" fill="none" stroke="#c5392f" strokeWidth="2" strokeDasharray="4 5"/><path d="M42 54h76v10H92l-6 34H74l-6-34H42z" fill="#4a4f5a"/><circle cx="80" cy="60" r="13" fill="#2a2d34"/></>),
+  perfume: (<><rect x="66" y="12" width="28" height="22" rx="4" fill="#2a2d34"/><path d="M52 40q0-6 6-6h44q6 0 6 6v56q0 8-8 8H60q-8 0-8-8z" fill="#cda376"/><path d="M52 64h56v32q0 8-8 8H60q-8 0-8-8z" fill="#94693f"/><rect x="64" y="56" width="32" height="24" fill="#f0f1f3"/><path d="M70 64h20M70 72h12" stroke="#2a2d34" strokeWidth="3"/></>),
+  organizer: (<><path d="M26 40h108l12 14H14z" fill="#4a4f5a"/><path d="M14 54h132v44q0 4-4 4H18q-4 0-4-4z" fill="#1c1e24"/><path d="M58 54v48M102 54v48" stroke="#4a4f5a" strokeWidth="4"/><path d="M26 68h20M70 68h20M114 68h20" stroke="#e3b95c" strokeWidth="4" strokeLinecap="round"/><path d="M66 40q14-24 28 0" stroke="#2a2d34" strokeWidth="5" fill="none"/></>),
+  bulb: (<><path d="M34 86h28v14H34z" fill="#4a4f5a"/><path d="M38 66h20v20H38z" fill="#9aa0ab"/><path d="M28 40a20 24 0 0 1 40 0c0 12-8 16-10 26H38c-2-10-10-14-10-26z" fill="#fff2c2" stroke="#8d939d" strokeWidth="3"/><path d="M98 86h28v14H98z" fill="#4a4f5a"/><path d="M102 66h20v20h-20z" fill="#9aa0ab"/><path d="M92 40a20 24 0 0 1 40 0c0 12-8 16-10 26h-20c-2-10-10-14-10-26z" fill="#fff2c2" stroke="#8d939d" strokeWidth="3"/></>),
+  lightbar: (<><path d="M28 76h12v20H28zM120 76h12v20h-12z" fill="#4a4f5a"/><rect x="8" y="36" width="144" height="42" rx="8" fill="#1c1e24"/><circle cx="28" cy="57" r="12" fill="#fff2c2"/><circle cx="54" cy="57" r="12" fill="#eaf0f8"/><circle cx="80" cy="57" r="12" fill="#fff2c2"/><circle cx="106" cy="57" r="12" fill="#eaf0f8"/><circle cx="132" cy="57" r="12" fill="#fff2c2"/></>),
+  ambient: (<><path d="M14 40c30-34 48 26 76-4s38-12 56-10" stroke="#e3638f" strokeWidth="9" fill="none" strokeLinecap="round"/><path d="M14 64c30-34 48 26 76-4s38-12 56-10" stroke="#7d8cf0" strokeWidth="9" fill="none" strokeLinecap="round"/><rect x="56" y="78" width="48" height="26" rx="6" fill="#1c1e24"/><circle cx="70" cy="91" r="4" fill="#e3638f"/><circle cx="84" cy="91" r="4" fill="#6bdcb0"/></>),
+  cloth: (<><path d="M22 72h96q14 0 14 14t-14 14H22z" fill="#3f6078"/><path d="M22 46h96q14 0 14 14t-14 14H22z" fill="#e3b95c"/><path d="M22 20h96q14 0 14 14t-14 14H22z" fill="#6f8fa6"/><path d="M34 34h74M34 60h74M34 86h74" stroke="#fff" strokeWidth="2" strokeDasharray="5 5" opacity=".7"/></>),
+  spray: (<><path d="M60 12h42l16 10v8h-20v12H70V28H60z" fill="#c5392f"/><path d="M56 26h12v18H56z" fill="#4a4f5a"/><path d="M62 42h36q12 8 12 22v32q0 8-8 8H58q-8 0-8-8V64q0-14 12-22z" fill="#6f8fa6"/><rect x="50" y="64" width="60" height="26" fill="#f0f1f3"/><path d="M58 73h38M58 81h24" stroke="#2a2d34" strokeWidth="3"/></>),
+  vacuum: (<><path d="M18 46h62q20 0 20 18t-20 18H18z" fill="#1c1e24"/><path d="M18 46h26v36H18z" fill="#c5392f"/><path d="M100 52l44-8v40l-44-8z" fill="#9aa0ab"/><path d="M52 46q0-26 28-24t22 30" stroke="#4a4f5a" strokeWidth="9" fill="none"/><path d="M56 60h20" stroke="#e3b95c" strokeWidth="4" strokeLinecap="round"/></>),
+  polisher: (<><ellipse cx="62" cy="96" rx="44" ry="9" fill="#e3b95c"/><path d="M34 84h56l6 10H28z" fill="#4a4f5a"/><path d="M42 40q0-14 16-14h20l62 18v16H88v24H42z" fill="#1c1e24"/><path d="M42 52h46v12H42z" fill="#c5392f"/><path d="M62 26v-8h12v8" fill="#4a4f5a"/></>),
+  tint: (<><path d="M44 22h72q6 0 9 6l21 56q0 6-6 6H20q-6 0-6-6l21-56q3-6 9-6z" fill="#2a2d34"/><path d="M46 30h68l20 52H26z" fill="#3f4c60"/><path d="M60 30h22L52 82H32z" fill="#6f8fa6" opacity=".7"/><rect x="100" y="70" width="44" height="30" rx="6" fill="#c9cdd4"/><circle cx="114" cy="85" r="8" fill="#4a4f5a"/></>),
+  shield: (<><path d="M80 10l44 14v34q0 32-44 48q-44-16-44-48V24z" fill="#3f6078"/><path d="M80 10l44 14v34q0 32-44 48z" fill="#2c475b"/><path d="M58 58l16 16 28-32" stroke="#f0f1f3" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round"/></>),
+  cover: (<><path d="M10 92q-2-26 24-30l16-24q4-6 12-6h44q8 0 14 6l18 24q16 4 14 30z" fill="#c9cdd4"/><path d="M34 62l16-24M126 62h-16M50 92q8-32 0-54M106 92q-6-32 2-58" stroke="#8d939d" strokeWidth="3" fill="none"/><path d="M8 92h146" stroke="#1c1e24" strokeWidth="6" strokeLinecap="round"/></>),
+  step: (<><path d="M12 44h136l-10 20H22z" fill="#2a2d34"/><path d="M34 50h26M68 50h26M102 50h26" stroke="#9aa0ab" strokeWidth="6" strokeLinecap="round"/><path d="M22 64h116v8H22z" fill="#1c1e24"/><path d="M36 72v18h16M108 72v18h16" stroke="#4a4f5a" strokeWidth="9" fill="none"/></>),
+  mudflap: (<><path d="M26 14h46v68l-8 20H34l-8-20z" fill="#1c1e24"/><path d="M88 14h46v68l-8 20H96l-8-20z" fill="#1c1e24"/><path d="M36 34h26M36 46h26M98 34h26M98 46h26" stroke="#4a4f5a" strokeWidth="4"/><path d="M36 66h26M98 66h26" stroke="#c5392f" strokeWidth="7"/></>),
+  oil: (<><path d="M60 8h26v14H60z" fill="#c5392f"/><path d="M40 24h52l26 20v52q0 8-8 8H48q-8 0-8-8z" fill="#2a2d34"/><path d="M98 34l12 9v22H98z" fill="#d3d7dd"/><rect x="40" y="54" width="52" height="36" fill="#e3b95c"/><path d="M66 60q-11 14-11 19a11 9 0 0 0 22 0q0-5-11-19z" fill="#17130a"/></>),
+  filter: (<><rect x="16" y="24" width="128" height="70" rx="6" fill="#1c1e24"/><rect x="25" y="33" width="110" height="52" fill="#f0f1f3"/><path d="M36 33v52M47 33v52M58 33v52M69 33v52M80 33v52M91 33v52M102 33v52M113 33v52M124 33v52" stroke="#a3a9b3" strokeWidth="4"/></>),
+  wiper: (<><path d="M18 88L136 24" stroke="#1c1e24" strokeWidth="9" strokeLinecap="round"/><path d="M20 96L140 31" stroke="#9aa0ab" strokeWidth="3"/><path d="M78 54l12 22" stroke="#4a4f5a" strokeWidth="9" strokeLinecap="round"/><path d="M60 104L146 58" stroke="#4a4f5a" strokeWidth="7" strokeLinecap="round"/></>),
+  brake: (<><circle cx="68" cy="58" r="46" fill="#9aa0ab"/><circle cx="68" cy="58" r="38" fill="#c9cdd4"/><circle cx="68" cy="58" r="17" fill="#4a4f5a"/><g fill="#4a4f5a"><circle cx="68" cy="30" r="3"/><circle cx="68" cy="86" r="3"/><circle cx="40" cy="58" r="3"/><circle cx="48" cy="38" r="3"/><circle cx="48" cy="78" r="3"/></g><path d="M98 14q34 14 34 44t-34 44l-10-18q20-8 20-26T88 32z" fill="#c5392f"/></>),
 };
+const ALIAS: Record<string, string> = { polishing: "polisher", desertSuv: "step", headlights: "bulb", headlights2: "lightbar", carplay: "screen", leather: "seat", washing: "spray", mechanic: "oil" };
+const BY_CATEGORY: Record<string, string> = {"electronics": "dashcam", "interior": "seat", "lighting": "foglight", "car-care": "bottle", "exterior": "roofrack", "maintenance": "oil"};
 
-const TINTS: Record<string, [string, string]> = {
-  electronics: ["#1d1a12", "#D6B36A"],
-  interior: ["#121a20", "#9cc5dd"],
-  lighting: ["#1e1b10", "#e9cf8e"],
-  "car-care": ["#111b15", "#8fd1a6"],
-  exterior: ["#18141f", "#c3b0ea"],
-  maintenance: ["#1f1316", "#e7a3b0"],
-};
+export function ProductArt({ art, category, className = "" }: { art?: string | null; category: string; className?: string }) {
+  const key = art && ART[art] ? art : art && ALIAS[art] ? ALIAS[art] : BY_CATEGORY[category] ?? "organizer";
+  return <svg aria-hidden="true" viewBox="0 0 160 116" className={`block ${className}`}>{ART[key]}</svg>;
+}
 
-export function ProductArt({ art, category, size = 64, className = "" }: { art?: string; category: string; size?: number; className?: string }) {
-  const [bg, fg] = TINTS[category] ?? ["#F1F2F4", "#374151"];
+/** Tile with the seller's photo, or the drawing for this kind of product. Give it a size with className. */
+export function ProductPicture({ image, art, category, className = "" }: { image?: string | null; art?: string | null; category: string; className?: string }) {
   return (
-    <div aria-hidden="true" className={`flex items-center justify-center rounded-xl ${className}`} style={{ background: bg, color: fg }}>
-      <svg width={size} height={size} viewBox="0 0 64 64">{ART[art ?? ""] ?? ART.organizer}</svg>
-    </div>
+    <span className={`relative flex items-center justify-center overflow-hidden bg-tile ${className}`}>
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <ProductArt art={art} category={category} className="h-[76%] w-[76%]" />
+      )}
+    </span>
   );
 }

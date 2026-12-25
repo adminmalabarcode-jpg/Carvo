@@ -16,7 +16,7 @@ export function ReviewForm({ itemId, name, initial }: { itemId: string; name: st
 
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface-2 p-3">
-      <span className="line-clamp-1 text-[13px] font-semibold">{name}</span>
+      <span className="line-clamp-1 text-[15px] font-semibold">{name}</span>
       <div role="radiogroup" aria-label={`Rate ${name}`} className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
@@ -27,15 +27,15 @@ export function ReviewForm({ itemId, name, initial }: { itemId: string; name: st
             aria-label={`${n} star${n > 1 ? "s" : ""}`}
             disabled={saved}
             onClick={() => { setRating(n); setOpen(true); }}
-            className="tap p-0.5"
+            className="tap flex h-11 w-10 items-center justify-center"
           >
-            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" className={n <= rating ? "text-gold" : "text-line"}>
+            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" className={n <= rating ? "text-gold" : "text-ctl/50"}>
               <path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z" />
             </svg>
           </button>
         ))}
         {rating > 0 && <span className="ml-1 text-xs text-muted">{WORDS[rating]}</span>}
-        {saved && <button onClick={() => setOpen(true)} className="ml-auto text-xs font-semibold text-gold-text">Edit</button>}
+        {saved && <button onClick={() => setOpen(true)} className="ml-auto min-h-11 text-sm font-semibold text-gold-text">Edit</button>}
       </div>
       {saved && initial?.comment && <p className="text-[13px] text-fg/80">“{initial.comment}”</p>}
       {open && (
@@ -45,7 +45,7 @@ export function ReviewForm({ itemId, name, initial }: { itemId: string; name: st
             onChange={(e) => setComment(e.target.value)}
             maxLength={600}
             placeholder="How was the product and the fit? (optional)"
-            className="h-20 resize-none rounded-xl border border-line bg-surface p-3 text-sm outline-none focus:border-gold"
+            className="h-20 resize-none rounded-xl border border-ctl bg-surface p-3 outline-none focus:border-gold"
           />
           <button
             disabled={pending || rating === 0}
@@ -54,7 +54,7 @@ export function ReviewForm({ itemId, name, initial }: { itemId: string; name: st
               setMsg(r);
               if (!r.error) setOpen(false);
             })}
-            className="tap h-10 rounded-full bg-gold text-sm font-bold disabled:opacity-60"
+            className="tap h-12 rounded-xl bg-gold font-bold text-on-gold disabled:opacity-60"
           >
             {pending ? "Sending…" : initial ? "Update review" : "Send review"}
           </button>

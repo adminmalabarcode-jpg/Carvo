@@ -75,7 +75,7 @@ const OPTIONS: { value: ThemeChoice; label: string }[] = [
 export function ThemePicker() {
   const { choice, set } = useTheme();
   return (
-    <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
+    <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-1 rounded-[14px] bg-surface-2 p-1">
       {OPTIONS.map((o) => {
         const on = choice === o.value;
         return (
@@ -85,7 +85,7 @@ export function ThemePicker() {
             role="radio"
             aria-checked={on}
             onClick={() => set(o.value)}
-            className={`tap flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold ${on ? "bg-gold text-on-gold" : "text-muted"}`}
+            className={`tap flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-bold ${on ? "bg-fg text-ground" : "text-fg2"}`}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{ICONS[o.value]}</svg>
             {o.label}

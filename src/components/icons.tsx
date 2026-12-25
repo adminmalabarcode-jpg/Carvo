@@ -9,12 +9,6 @@ export const IconBack = ({ size = 20, color = "currentColor" }: P) => (
 export const IconSearch = ({ size = 18, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
 );
-export const IconCart = ({ size = 20, color = "currentColor" }: P) => (
-  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round"><path d="M3 4h2l2.4 11h10.8L21 7H6.2" /><circle cx="9" cy="20" r="1.3" /><circle cx="18" cy="20" r="1.3" /></svg>
-);
-export const IconBell = ({ size = 20, color = "currentColor" }: P) => (
-  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
-);
 export const IconHome = ({ size = 22, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" /></svg>
 );
@@ -33,14 +27,11 @@ export const IconCheck = ({ size = 14, color = "currentColor" }: P) => (
 export const IconCheckCircle = ({ size = 22, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>
 );
-export const IconHeart = ({ size = 20, color = "currentColor" }: P) => (
-  <svg {...base(size)} stroke={color} strokeWidth="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+export const IconHeart = ({ size = 20, color = "currentColor", fill = false }: P & { fill?: boolean }) => (
+  <svg {...base(size)} fill={fill ? "currentColor" : "none"} stroke={color} strokeWidth="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
 );
 export const IconWrench = ({ size = 22, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg>
-);
-export const IconFilter = ({ size = 16, color = "currentColor" }: P) => (
-  <svg {...base(size)} stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
 );
 
 export function CategoryIcon({ icon, size = 26, color = "var(--c-fg)" }: { icon: Category["icon"]; size?: number; color?: string }) {
@@ -77,4 +68,28 @@ export const IconX = ({ size = 16, color = "currentColor" }: P) => (
 );
 export const IconWallet = ({ size = 22, color = "currentColor" }: P) => (
   <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M4 7l11-3v3M16 13.5h2" /></svg>
+);
+export const Star = ({ size = 14 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="flex-none text-gold"><path fill="currentColor" d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.500l-5.900 3.300 1.300-6.700L2.500 9.500l6.600-.8z" /></svg>
+);
+export const IconPin = ({ size = 20, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="1.8"><path d="M12 21c-4-5-7-8-7-11a7 7 0 0 1 14 0c0 3-3 6-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+);
+export const IconNext = ({ size = 18, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+);
+export const IconTruck = ({ size = 22, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinejoin="round"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z" /><circle cx="7.5" cy="17.5" r="2" /><circle cx="17.5" cy="17.500" r="2" /></svg>
+);
+export const IconOut = ({ size = 20, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /></svg>
+);
+export const IconMinus = ({ size = 20, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="2.2" strokeLinecap="round"><path d="M5 12h14" /></svg>
+);
+export const IconFile = ({ size = 20, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" /></svg>
+);
+export const IconBag = ({ size = 22, color = "currentColor" }: P) => (
+  <svg {...base(size)} stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8h14l1 12H4zM9 8V7a3 3 0 0 1 6 0v1" /></svg>
 );
