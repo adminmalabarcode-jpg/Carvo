@@ -13,7 +13,7 @@ export function Act({
 }: {
   label: string;
   run: (note?: string) => Promise<Result>;
-  tone?: "gold" | "plain" | "bad";
+  tone?: "gold" | "soft" | "plain" | "bad";
   askNote?: boolean;
   notePlaceholder?: string;
   confirmLabel?: string;
@@ -31,21 +31,22 @@ export function Act({
     });
   const cls = {
     gold: "bg-gold font-bold",
-    plain: "border border-line bg-surface font-semibold",
-    bad: "border border-bad/40 font-semibold text-bad",
+    soft: "bg-surface-2 font-bold",
+    plain: "border border-ctl font-bold",
+    bad: "border border-ctl font-bold text-bad",
   }[tone];
-  const h = small ? "h-9 px-3.5 text-[13px]" : "h-11 px-5 text-sm";
+  const h = small ? "min-h-11 px-3.5 text-[15px]" : "min-h-12 px-[18px] text-[15px]";
 
   if (open) {
     return (
-      <div className="flex w-full flex-col gap-2 rounded-2xl border border-line bg-surface-2 p-3">
+      <div className="flex w-full flex-col gap-2">
         <textarea
           autoFocus
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder={notePlaceholder ?? "Reason (the seller will see this)"}
           maxLength={300}
-          className="h-20 resize-none rounded-xl border border-line bg-surface p-3 text-sm outline-none focus:border-gold-text"
+          className="h-20 resize-none rounded-xl border border-ctl bg-ground p-3 text-sm outline-none focus:border-gold-text"
         />
         <div className="flex gap-2">
           <button disabled={pending} onClick={() => go(note)} className={`tap flex-1 rounded-xl ${h} ${tone === "bad" ? "bg-bad font-bold text-ground" : cls} disabled:opacity-60`}>

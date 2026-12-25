@@ -2,7 +2,7 @@ import { Card, PageHead, Pill } from "@/components/seller/bits";
 import { ShopForm } from "@/components/seller/shop-form";
 import { ThemePicker } from "@/components/theme";
 import { getCategories } from "@/lib/catalog";
-import { formatAed } from "@/lib/format";
+import { formatAed, shortDate } from "@/lib/format";
 import { requireShop, SHOP_STATUS } from "@/lib/seller";
 import { LogoutButton } from "@/app/account/logout-button";
 
@@ -51,14 +51,14 @@ export default async function MyShop() {
             <h2 className="mb-1 font-display text-lg font-bold">Money</h2>
             {(payouts ?? []).map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-2">
-                <span>Payout, orders up to {p.period_end}</span>
+                <span>Payout, orders up to {shortDate(p.period_end)}</span>
                 <span className="flex items-center gap-2"><b className="tabular-nums">{formatAed(Number(p.net))}</b><Pill tone={p.status === "paid" ? "ok" : p.status === "on_hold" ? "bad" : "wait"}>{p.status === "paid" ? "paid" : p.status === "on_hold" ? "on hold" : "coming"}</Pill></span>
               </div>
             ))}
             {(invoices ?? []).map((i) => (
               <div key={i.id} className="flex items-center justify-between gap-2">
                 <span>Plan fee, {new Date(i.period + "T00:00:00Z").toLocaleDateString("en-AE", { month: "short", year: "numeric", timeZone: "UTC" })}</span>
-                <span className="flex items-center gap-2"><span className="tabular-nums">{formatAed(Number(i.amount_aed))}</span><Pill tone={i.status === "paid" ? "ok" : i.status === "void" ? "muted" : "wait"}>{i.status === "due" ? `due ${i.due_date}` : i.status}</Pill></span>
+                <span className="flex items-center gap-2"><span className="tabular-nums">{formatAed(Number(i.amount_aed))}</span><Pill tone={i.status === "paid" ? "ok" : i.status === "void" ? "muted" : "wait"}>{i.status === "due" ? `due ${shortDate(i.due_date)}` : i.status}</Pill></span>
               </div>
             ))}
             {!payouts?.length && !invoices?.length && <span className="text-fg2">Payouts for delivered orders and your monthly plan invoices show here.</span>}

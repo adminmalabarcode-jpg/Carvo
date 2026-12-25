@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, Empty, PageHead, Pill } from "@/components/seller/bits";
+import { Card, Empty, PageHead, Pill, Tabs } from "@/components/seller/bits";
 import { formatAed } from "@/lib/format";
 import { requireAdmin } from "@/lib/admin";
 import { DELIVERY, PAYMENT, type DeliveryOption, type PaymentOption } from "@/lib/orders";
@@ -14,9 +14,9 @@ type O = {
 
 const FILTERS = [
   { key: "open", label: "Open" },
-  { key: "late", label: "Waiting > 2 h" },
+  { key: "late", label: "No answer in 2 hours" },
   { key: "done", label: "Done" },
-  { key: "problem", label: "Cancelled / returned" },
+  { key: "problem", label: "Cancelled or returned" },
   { key: "all", label: "All" },
 ];
 const OPEN = ["placed", "accepted", "packed", "out_for_delivery"];
@@ -48,18 +48,7 @@ export default async function AdminOrders(props: PageProps<"/admin/orders">) {
   return (
     <main className="page flex flex-col gap-5">
       <PageHead title="Orders" sub={`Latest ${all.length} orders across all shops`} />
-      <nav aria-label="Filter" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
-        {FILTERS.map((x) => {
-          const n = all.filter((o) => matches(o, x.key, now)).length;
-          const on = x.key === f;
-          return (
-            <Link key={x.key} href={`/admin/orders?f=${x.key}`} aria-current={on ? "page" : undefined}
-              className={`tap flex h-11 flex-none items-center gap-2 rounded-xl border px-3.5 text-[15px] font-semibold ${on ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-fg2"}`}>
-              {x.label}<span className={`rounded-full px-1.5 text-[13px] ${on ? "bg-ground/20" : "bg-surface-2"}`}>{n}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <Tabs label="Orders" items={FILTERS.map((x) => ({ href: `/admin/orders?f=${x.key}`, label: x.label, on: x.key === f, count: all.filter((o) => matches(o, x.key, now)).length }))} />
       {list.length === 0 ? (
         <Empty title="No orders here" />
       ) : (
@@ -68,7 +57,7 @@ export default async function AdminOrders(props: PageProps<"/admin/orders">) {
             <Card key={o.id} className="flex flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
                 <span className="flex flex-col">
-                  <b>#{o.id}</b>
+                  <b>{o.id}</b>
                   <span className="text-[13px] text-fg2">
                     {timeAgo(o.created_at)}, {DELIVERY[o.delivery_option as DeliveryOption]?.label}, {PAYMENT[o.payment_method as PaymentOption]}
                     {o.payment_status === "paid" ? ", paid" : ""}

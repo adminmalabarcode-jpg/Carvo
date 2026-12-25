@@ -1,9 +1,13 @@
 import Link from "next/link";
-import { Card, PageHead, Pill } from "@/components/seller/bits";
+import { reviewProduct, setSellerStatus } from "@/app/admin/actions";
+import { LogoutButton } from "@/app/account/logout-button";
+import { Act } from "@/components/admin/act";
+import { IconPlus, IconStore } from "@/components/icons";
+import { ProductPicture } from "@/components/product-art";
+import { btn, Card, Figure, PageHead } from "@/components/seller/bits";
 import { SalesChart } from "@/components/seller/sales-chart";
 import { formatAed } from "@/lib/format";
 import { monthStart, requireAdmin } from "@/lib/admin";
-import { LogoutButton } from "@/app/account/logout-button";
 
 export const metadata = { title: "Overview — Souq Auto Admin" };
 
@@ -29,7 +33,11 @@ function summarise(rows: Ship[], month: string) {
   });
   const bySeller = new Map<string, number>();
   for (const r of inMonth) bySeller.set(r.seller_id, (bySeller.get(r.seller_id) ?? 0) + Number(r.subtotal));
+  const today = counted.filter((r) => at(r) === dayKey(now));
   return {
+    today: today.reduce((a, r) => a + Number(r.subtotal), 0),
+    todayOrders: today.length,
+    sellers: bySeller.size,
     gmv: inMonth.reduce((a, r) => a + Number(r.subtotal), 0),
     commission: inMonth.reduce((a, r) => a + Number(r.commission_aed), 0),
     orders: inMonth.length,
@@ -38,91 +46,109 @@ function summarise(rows: Ship[], month: string) {
   };
 }
 
+type Waiting = { id: string; name: string; note: string; href: string; run: () => Promise<{ error?: string; ok?: string }>; picture?: { art: string | null; images: string[] | null; category_slug: string } };
+
 export default async function AdminHome() {
   const { db } = await requireAdmin("/admin");
   const month = monthStart();
-  const [ships, sellers, pendingProducts, unverified, invoices, payouts] = await Promise.all([
+  const [ships, sellers, products, unverified, invoices, payouts] = await Promise.all([
     db.from("order_shipments").select("seller_id, status, subtotal, commission_aed, orders(created_at)").limit(5000),
-    db.from("sellers").select("id, name, status, plan_id, seller_plans(monthly_fee_aed)"),
-    db.from("products").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
-    db.from("product_fitments").select("product_id", { count: "exact", head: true }).eq("verified", false),
+    db.from("sellers").select("id, name, status, emirate, trade_licence_no, created_at"),
+    db.from("products").select("id, name, price_aed, art, images, category_slug, sellers(name)", { count: "exact" }).eq("status", "pending_review").order("created_at").limit(5),
+    db.from("product_fitments").select("product_id, products!inner(status)", { count: "exact", head: true }).eq("verified", false).eq("products.status", "active"),
     db.from("seller_invoices").select("amount_aed, status").eq("period", month),
-    db.from("payouts").select("net, status").neq("status", "paid"),
+    db.from("payouts").select("net, status, sellers(name)").neq("status", "paid"),
   ]);
   const s = summarise((ships.data ?? []) as unknown as Ship[], month);
-  const shops = (sellers.data ?? []) as unknown as { id: string; name: string; status: string; seller_plans: { monthly_fee_aed: number } | null }[];
-  const live = shops.filter((x) => x.status === "active");
-  const waitingShops = shops.filter((x) => x.status === "pending");
-  const subs = live.reduce((a, x) => a + Number(x.seller_plans?.monthly_fee_aed ?? 0), 0);
-  const billed = (invoices.data ?? []).filter((i) => i.status !== "void");
-  const owed = (payouts.data ?? []).reduce((a, p) => a + Number(p.net), 0);
+  const shops = sellers.data ?? [];
+  const pending = shops.filter((x) => x.status === "pending");
+  const pendingProducts = (products.data ?? []) as unknown as { id: string; name: string; price_aed: number; art: string | null; images: string[] | null; category_slug: string; sellers: { name: string } | null }[];
+  const wait = pending.length + (products.count ?? 0);
+  const list: Waiting[] = [
+    ...pending.map((x) => ({ id: x.id, name: x.name, note: `New shop in ${x.emirate}. Licence ${x.trade_licence_no ?? "not given"}`, href: `/admin/sellers/${x.id}`, run: setSellerStatus.bind(null, x.id, "active") })),
+    ...pendingProducts.map((p) => ({ id: p.id, name: p.name, note: `From ${p.sellers?.name ?? "a shop"}. ${formatAed(Number(p.price_aed))}`, href: "/admin/review?tab=products", run: reviewProduct.bind(null, p.id, "approve"), picture: p })),
+  ].slice(0, 5);
+  const inv = (invoices.data ?? []).filter((i) => i.status !== "void");
+  const paid = inv.filter((i) => i.status === "paid");
+  const sum = (l: { amount_aed: number }[]) => l.reduce((a, i) => a + Number(i.amount_aed), 0);
+  const owedTo = (payouts.data ?? []) as unknown as { net: number; sellers: { name: string } | null }[];
   const name = (id: string) => shops.find((x) => x.id === id)?.name ?? id;
+  const now = new Date();
+  const monthLabel = now.toLocaleDateString("en-AE", { timeZone: DUBAI, month: "long" });
+  const money = [
+    { k: "Commission", n: s.sellers ? `from ${s.sellers} shop${s.sellers === 1 ? "" : "s"}` : "no sales yet", v: s.commission },
+    { k: "Plan fees paid", n: inv.length ? `${paid.length} of ${inv.length} invoices` : "no invoices yet", v: sum(paid) },
+    { k: "Plan fees not paid", n: `${inv.length - paid.length} invoice${inv.length - paid.length === 1 ? "" : "s"}`, v: sum(inv.filter((i) => i.status !== "paid")) },
+    { k: "To pay out", n: owedTo.length === 1 ? owedTo[0].sellers?.name ?? "1 shop" : `${owedTo.length} payouts`, v: owedTo.reduce((a, p) => a + Number(p.net), 0) },
+  ];
 
   return (
-    <main className="page flex flex-col gap-5">
+    <main className="page flex flex-col gap-3.5 md:gap-[18px]">
       <PageHead
-        action={<LogoutButton to="/admin/login" className="tap h-11 rounded-xl border border-ctl px-4 text-[15px] font-semibold text-bad disabled:opacity-60 md:hidden" />}
-        title="Marketplace" sub={new Date(month + "T00:00:00Z").toLocaleDateString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" })} />
+        title="Marketplace"
+        sub={now.toLocaleDateString("en-AE", { timeZone: DUBAI, weekday: "long", day: "numeric", month: "long" })}
+        action={<Link href="/admin/sellers/new" className={btn.soft}><IconPlus size={18} /> Add shop</Link>}
+      />
 
-      {(waitingShops.length > 0 || (pendingProducts.count ?? 0) > 0) && (
-        <Link href="/admin/review" className="tap flex items-center gap-3 rounded-2xl bg-gold p-4">
-          <span className="flex flex-1 flex-col">
-            <b>Waiting for your review</b>
-            <span className="text-sm opacity-80">
-              {waitingShops.length} new shop{waitingShops.length === 1 ? "" : "s"}, {pendingProducts.count ?? 0} product{pendingProducts.count === 1 ? "" : "s"}
-              {unverified.count ? `, ${unverified.count} car fits to check` : ""}
-            </span>
-          </span>
-          <span aria-hidden="true" className="text-xl">→</span>
-        </Link>
-      )}
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { k: "Sales this month", v: formatAed(Math.round(s.gmv)), n: `${s.orders} shop order${s.orders === 1 ? "" : "s"}` },
-          { k: "Commission", v: formatAed(Math.round(s.commission)), n: "earned this month" },
-          { k: "Plan fees", v: formatAed(subs), n: `${live.length} live shop${live.length === 1 ? "" : "s"}, ${billed.length} invoiced` },
-          { k: "Owed to shops", v: formatAed(Math.round(owed)), n: "payouts not yet paid" },
-        ].map((t) => (
-          <Card key={t.k} className="flex flex-col gap-1 p-4">
-            <span className="text-sm text-fg2">{t.k}</span>
-            <span className="font-display text-2xl font-bold tabular-nums">{t.v}</span>
-            <span className="text-[13px] text-fg2">{t.n}</span>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-bold">Sales, last 7 days</h2>
-            <span className="text-sm font-semibold tabular-nums text-fg2">{formatAed(s.days.reduce((a, d) => a + d.total, 0))}</span>
+      <div className="grid gap-3.5 md:gap-[18px] lg:grid-cols-[1.7fr_1fr]">
+        <Card className="order-2 p-4 md:p-5 lg:order-1">
+          <div className="mb-5 flex flex-wrap gap-x-6 gap-y-3.5">
+            <Figure label="Sales today" value={formatAed(s.today)} note={`${s.todayOrders} order${s.todayOrders === 1 ? "" : "s"}`} />
+            <Figure label="Last 7 days" value={formatAed(s.days.reduce((a, d) => a + d.total, 0))} note="with today" />
+            <Figure label={monthLabel} value={formatAed(s.gmv)} note={`${s.orders} order${s.orders === 1 ? "" : "s"}, all shops`} />
           </div>
           <SalesChart days={s.days} />
         </Card>
-        <Card className="flex flex-col gap-3 p-5">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-bold">Top shops this month</h2>
-            <Link href="/admin/sellers" className="text-[13px] font-semibold text-gold-text">All sellers</Link>
+        <Card className="order-3 p-4 md:p-5 lg:order-2">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold md:text-xl">Your money, {monthLabel}</h2>
+            <Link href="/admin/billing" className="tap flex min-h-11 items-center text-[15px] font-bold text-gold-text">Billing</Link>
           </div>
-          {s.top.length === 0 && <span className="text-sm text-fg2">No sales yet this month.</span>}
-          {s.top.map(([id, total], i) => (
-            <Link key={id} href={`/admin/sellers/${id}`} className="tap flex items-center gap-3">
-              <span className="w-5 text-sm font-semibold text-fg2">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name(id)}</span>
-              <span className="text-sm tabular-nums">{formatAed(Math.round(total))}</span>
-            </Link>
-          ))}
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-            {[["Live", live.length, "ok"], ["In review", waitingShops.length, "wait"], ["Paused", shops.filter((x) => x.status === "suspended").length, "bad"]].map(([k, v, t]) => (
-              <div key={k as string} className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3">
-                <span className="font-display text-xl font-bold">{v}</span>
-                <Pill tone={t as "ok" | "wait" | "bad"}>{k}</Pill>
+          <dl>
+            {money.map((m) => (
+              <div key={m.k} className="flex justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
+                <dt>{m.k}<span className="block text-sm text-fg2">{m.n}</span></dt>
+                <dd className="whitespace-nowrap font-bold tabular-nums">{formatAed(m.v)}</dd>
               </div>
             ))}
+          </dl>
+        </Card>
+
+        <Card className="order-1 p-4 md:p-5 lg:order-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold md:text-xl">{wait === 0 ? "Nothing is waiting" : wait === 1 ? "1 thing waits for you" : `${wait} things wait for you`}</h2>
+            {(wait > 0 || !!unverified.count) && <Link href="/admin/review" className="tap flex min-h-11 flex-none items-center text-[15px] font-bold text-gold-text">Review all</Link>}
           </div>
+          <p className="text-[15px] text-fg2">Nothing goes live until you approve it.{unverified.count ? ` ${unverified.count} car fits to check too.` : ""}</p>
+          {list.length > 0 && (
+            <ul className="mt-3">
+              {list.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border-t border-line py-3">
+                  {x.picture
+                    ? <ProductPicture image={x.picture.images?.[0]} art={x.picture.art} category={x.picture.category_slug} className="h-[54px] w-[60px] flex-none rounded-xl" />
+                    : <span className="flex h-[54px] w-[60px] flex-none items-center justify-center rounded-xl bg-tile text-[#17130a]"><IconStore size={28} /></span>}
+                  <span className="min-w-0 flex-1 basis-[180px]"><b className="block leading-[22px]">{x.name}</b><span className="text-sm text-fg2">{x.note}</span></span>
+                  <span className="flex items-start gap-2">
+                    <Act label="Approve" tone="soft" run={x.run} />
+                    <Link href={x.href} aria-label={`Open ${x.name}`} className={btn.line}>Open</Link>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card className="order-4 self-start p-4 md:p-5">
+          <h2 className="mb-1.5 font-display text-lg font-bold md:text-xl">Top shops this month</h2>
+          {s.top.length === 0 && <p className="text-[15px] text-fg2">No sales yet this month.</p>}
+          {s.top.map(([id, total]) => (
+            <Link key={id} href={`/admin/sellers/${id}`} className="tap flex min-h-11 items-center justify-between gap-3 border-t border-line text-[15px] first-of-type:border-t-0">
+              <b className="min-w-0 truncate">{name(id)}</b>
+              <span className="whitespace-nowrap tabular-nums">{formatAed(total)}</span>
+            </Link>
+          ))}
         </Card>
       </div>
+      <LogoutButton to="/admin/login" className="tap min-h-12 rounded-xl border border-ctl text-[15px] font-bold disabled:opacity-60 md:hidden" />
     </main>
   );
 }

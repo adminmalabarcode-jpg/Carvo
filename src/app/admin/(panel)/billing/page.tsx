@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Act } from "@/components/admin/act";
-import { Card, Empty, PageHead, Pill } from "@/components/seller/bits";
+import { Card, Empty, Figure, PageHead, Pill, Tabs } from "@/components/seller/bits";
 import { createInvoices, createPayouts, setInvoiceStatus, setPayoutStatus } from "@/app/admin/actions";
-import { formatAed } from "@/lib/format";
+import { formatAed, shortDate } from "@/lib/format";
 import { monthName, monthStart, requireAdmin, todayUae } from "@/lib/admin";
 
 export const metadata = { title: "Billing — Souq Auto Admin" };
@@ -30,36 +30,18 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
   return (
     <main className="page flex flex-col gap-5">
       <PageHead title="Billing" sub="Plan fees from shops, and money paid out to shops" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-sm text-fg2">Plan fees due</span>
-          <span className="font-display text-2xl font-bold tabular-nums">{formatAed(dueTotal)}</span>
-          <span className="text-[13px] text-fg2">from shops, not yet paid</span>
-        </Card>
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-sm text-fg2">To pay shops</span>
-          <span className="font-display text-2xl font-bold tabular-nums">{formatAed(Math.round(toPay))}</span>
-          <span className="text-[13px] text-fg2">payouts created, not yet paid</span>
-        </Card>
-        <Card className="col-span-2 flex flex-col gap-1 p-4 lg:col-span-1">
-          <span className="text-sm text-fg2">Delivered, not in a payout</span>
-          <span className="font-display text-2xl font-bold tabular-nums">{formatAed(Math.round(ready))}</span>
-          <span className="text-[13px] text-fg2">after commission</span>
-        </Card>
-      </div>
-
-      <nav aria-label="Billing" className="flex gap-2">
-        {[["invoices", "Plan invoices"], ["payouts", "Payouts to shops"]].map(([k, l]) => (
-          <Link key={k} href={`/admin/billing?tab=${k}`} aria-current={tab === k ? "page" : undefined}
-            className={`tap flex h-11 items-center rounded-xl border px-4 text-[15px] font-semibold ${tab === k ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-fg2"}`}>{l}</Link>
-        ))}
-      </nav>
+      <Card className="flex flex-wrap gap-x-6 gap-y-3.5 p-4 md:p-5">
+        <Figure label="Plan fees due" value={formatAed(dueTotal)} note="shops haven't paid" />
+        <Figure label="To pay shops" value={formatAed(toPay)} note="payouts made, not paid" />
+        <Figure label="Not in a payout yet" value={formatAed(ready)} note="delivered, after commission" />
+      </Card>
+      <Tabs label="Billing" items={[["invoices", "Plan invoices"], ["payouts", "Payouts to shops"]].map(([k, l]) => ({ href: `/admin/billing?tab=${k}`, label: l, on: tab === k }))} />
 
       {tab === "invoices" ? (
         <>
           <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
             <span className="flex-1 text-sm">
-              <b>{monthName(month)}</b> — {thisMonth ? `${thisMonth} invoice${thisMonth === 1 ? "" : "s"} created.` : "no invoices yet."} Creates one plan invoice per live shop, due in 7 days.
+              <b>{monthName(month)}</b>: {thisMonth ? `${thisMonth} invoice${thisMonth === 1 ? "" : "s"} created.` : "no invoices yet."} Creates one plan invoice per live shop, due in 7 days.
             </span>
             <Act label={`Create ${monthName(month)} invoices`} small run={createInvoices.bind(null, month)} />
           </Card>
@@ -73,13 +55,13 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
                   <div key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-3 first:border-t-0">
                     <span className="flex min-w-0 flex-1 flex-col">
                       <Link href={`/admin/sellers/${i.seller_id}`} className="truncate text-sm font-semibold">{i.sellers?.name ?? i.seller_id}</Link>
-                      <span className="text-[13px] text-fg2">{i.seller_plans?.name ?? "Plan"}, {monthName(i.period)}, due {i.due_date}</span>
+                      <span className="text-[13px] text-fg2">{i.seller_plans?.name ?? "Plan"}, {monthName(i.period)}, due {shortDate(i.due_date)}</span>
                     </span>
                     <span className="text-sm font-semibold tabular-nums">{formatAed(Number(i.amount_aed))}</span>
                     <Pill tone={i.status === "paid" ? "ok" : i.status === "void" ? "muted" : late ? "bad" : "wait"}>{i.status === "due" && late ? "overdue" : i.status}</Pill>
                     {i.status === "due" || i.status === "overdue" ? (
                       <span className="flex gap-2">
-                        <Act label="Mark paid" small run={setInvoiceStatus.bind(null, i.id, "paid")} />
+                        <Act label="Mark paid" tone="soft" small run={setInvoiceStatus.bind(null, i.id, "paid")} />
                         <Act label="Void" small tone="plain" run={setInvoiceStatus.bind(null, i.id, "void")} />
                       </span>
                     ) : null}
@@ -103,13 +85,13 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
                 <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-3 first:border-t-0">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <Link href={`/admin/sellers/${p.seller_id}`} className="truncate text-sm font-semibold">{p.sellers?.name ?? p.seller_id}</Link>
-                    <span className="text-[13px] text-fg2">{p.period_start} → {p.period_end}, sales {formatAed(Number(p.gross))} − commission {formatAed(Number(p.commission))}</span>
+                    <span className="text-[13px] text-fg2">{shortDate(p.period_start)} to {shortDate(p.period_end)}. Sales {formatAed(Number(p.gross))}, commission {formatAed(Number(p.commission))}</span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{formatAed(Number(p.net))}</span>
                   <Pill tone={p.status === "paid" ? "ok" : p.status === "on_hold" ? "bad" : "wait"}>{p.status === "scheduled" ? "to pay" : p.status.replace("_", " ")}</Pill>
                   {p.status !== "paid" && (
                     <span className="flex gap-2">
-                      <Act label="Mark paid" small run={setPayoutStatus.bind(null, p.id, "paid")} />
+                      <Act label="Mark paid" tone="soft" small run={setPayoutStatus.bind(null, p.id, "paid")} />
                       {p.status === "scheduled"
                         ? <Act label="Hold" small tone="plain" run={setPayoutStatus.bind(null, p.id, "on_hold")} />
                         : <Act label="Release" small tone="plain" run={setPayoutStatus.bind(null, p.id, "scheduled")} />}

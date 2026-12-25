@@ -14,9 +14,9 @@ export type Tone = keyof typeof TONES;
 export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   const [cls, Icon] = TONES[tone];
   return (
-    <span className={`inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-lg py-[3px] pl-1.5 pr-2 text-[13px] font-bold leading-5 first-letter:uppercase ${cls}`}>
+    <span className={`inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-lg py-[3px] pl-1.5 pr-2 text-[13px] font-bold leading-5 ${cls}`}>
       <Icon size={13} />
-      {children}
+      <span className="inline-block first-letter:uppercase">{children}</span>
     </span>
   );
 }

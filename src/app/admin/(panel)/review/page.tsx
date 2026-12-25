@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { ProductPicture } from "@/components/product-art";
 import { Act } from "@/components/admin/act";
-import { Card, Empty, PageHead, Pill } from "@/components/seller/bits";
+import { Card, Empty, PageHead, Pill, Tabs } from "@/components/seller/bits";
 import { reviewProduct, setReviewStatus, setSellerStatus, verifyFitments } from "@/app/admin/actions";
 import { Stars } from "@/components/stars";
-import { formatAed } from "@/lib/format";
-import { productPhoto } from "@/lib/images";
+import { formatAed, shortDate } from "@/lib/format";
 import { requireAdmin } from "@/lib/admin";
 import { timeAgo } from "@/lib/seller";
 
@@ -72,23 +72,8 @@ export default async function Review(props: PageProps<"/admin/review">) {
 
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead title="Review" sub="Nothing reaches customers until it's approved here" />
-      <nav aria-label="Review queues" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
-        {TABS.map((t) => {
-          const on = t.key === tab;
-          return (
-            <Link
-              key={t.key}
-              href={`/admin/review?tab=${t.key}`}
-              aria-current={on ? "page" : undefined}
-              className={`tap flex h-11 flex-none items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold ${on ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-fg2"}`}
-            >
-              {t.label}
-              <span className={`rounded-full px-1.5 text-[13px] ${on ? "bg-ground/20" : "bg-surface-2"}`}>{counts[t.key as keyof typeof counts]}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <PageHead title="Review" sub="Nothing goes live until you approve it" />
+      <Tabs label="What to review" items={TABS.map((t) => ({ href: `/admin/review?tab=${t.key}`, label: t.label, on: t.key === tab, count: counts[t.key as keyof typeof counts] }))} />
 
       {tab === "products" &&
         (plist.length === 0 ? (
@@ -97,35 +82,36 @@ export default async function Review(props: PageProps<"/admin/review">) {
           <div className="grid gap-4 xl:grid-cols-2">
             {plist.map((p) => {
               const cars = fitText((pFits as unknown as ({ product_id: string } & Parameters<typeof fitText>[0][number])[]).filter((f) => f.product_id === p.id));
-              const photos = p.images?.length ? p.images : [productPhoto(p.art ?? undefined, p.category_slug, 500)];
               return (
-                <Card key={p.id} className="flex flex-col gap-4 p-4">
-                  <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-                    {photos.map((u) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={u} src={u} alt="" className="h-36 w-36 flex-none rounded-2xl bg-surface-2 object-cover" />
-                    ))}
-                  </div>
-                  {!p.images?.length && <span className="-mt-2 text-[13px] text-bad">No photos of its own — sample picture shown</span>}
+                <Card key={p.id} className="flex flex-col gap-4 overflow-hidden p-4">
+                  {p.images?.length ? (
+                    <div className="no-scrollbar -mx-4 -mt-4 flex gap-1 overflow-x-auto">
+                      {p.images.map((u, i) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={u} src={u} alt={`Photo ${i + 1} of ${p.name}`} className={`h-[196px] flex-none bg-tile object-cover ${p.images.length === 1 ? "w-full" : "w-[260px]"}`} />
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <ProductPicture art={p.art} category={p.category_slug} className="-mx-4 -mt-4 h-[196px]" />
+                      <span className="text-sm font-semibold text-bad">No photos. Customers would see this drawing.</span>
+                    </>
+                  )}
                   <div className="flex flex-col gap-1">
                     <div className="flex items-start justify-between gap-2">
-                      <b className="leading-snug">{p.name}</b>
+                      <b className="font-display text-xl leading-[26px]">{p.name}</b>
                       <span className="whitespace-nowrap font-semibold tabular-nums text-gold-text">{formatAed(Number(p.price_aed))}</span>
                     </div>
                     <span className="text-[13px] text-fg2">
                       {p.sellers?.name}{p.sellers?.status !== "active" ? " (shop not live yet)" : ""}, {p.sku}, {p.category_slug}{p.subcategory ? ` / ${p.subcategory}` : ""}, sent {timeAgo(p.created_at)}
                     </span>
                   </div>
-                  <dl className="grid grid-cols-3 gap-2 text-center text-[13px]">
-                    <div className="rounded-xl bg-surface-2 p-2"><dt className="text-fg2">Was</dt><dd className="font-semibold">{p.compare_at_aed ? formatAed(Number(p.compare_at_aed)) : "—"}</dd></div>
-                    <div className="rounded-xl bg-surface-2 p-2"><dt className="text-fg2">Stock</dt><dd className="font-semibold">{p.stock}</dd></div>
-                    <div className="rounded-xl bg-surface-2 p-2"><dt className="text-fg2">Fitting</dt><dd className="font-semibold">{p.install_aed ? formatAed(Number(p.install_aed)) : "—"}</dd></div>
+                  <dl className="text-[15px]">
+                    {[["Price before", p.compare_at_aed ? formatAed(Number(p.compare_at_aed)) : "None"], ["In stock", String(p.stock)], ["Fitting", p.install_aed ? formatAed(Number(p.install_aed)) : "None"], ["Fits", p.universal_fit ? "All cars" : cars.join(", ") || "No cars listed"]].map(([k, v]) => (
+                      <div key={k} className="flex justify-between gap-4 border-t border-line py-2"><dt className="text-fg2">{k}</dt><dd className={`text-right font-bold ${v === "No cars listed" ? "text-bad" : ""}`}>{v}</dd></div>
+                    ))}
                   </dl>
                   {p.description && <p className="text-sm leading-relaxed text-fg2">{p.description}</p>}
-                  <div className="flex flex-col gap-1 rounded-2xl border border-line p-3 text-sm">
-                    <span className="text-sm text-fg2">Fits</span>
-                    {p.universal_fit ? <span>All cars</span> : cars.length ? cars.map((c) => <span key={c}>{c}</span>) : <span className="text-bad">No cars listed</span>}
-                  </div>
                   <div className="flex flex-wrap items-start gap-2">
                     <Act label="Approve" run={reviewProduct.bind(null, p.id, "approve")} />
                     <Act label="Send back" tone="bad" askNote confirmLabel="Send back to seller" notePlaceholder="What should the seller fix? e.g. add a real photo" run={reviewProduct.bind(null, p.id, "reject")} />
@@ -152,7 +138,7 @@ export default async function Review(props: PageProps<"/admin/review">) {
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                   <dt className="text-fg2">Trade licence</dt><dd className="font-semibold">{s.trade_licence_no ?? "—"}</dd>
-                  <dt className="text-fg2">Licence expiry</dt><dd>{s.licence_expiry ?? "not given"}</dd>
+                  <dt className="text-fg2">Licence expiry</dt><dd>{s.licence_expiry ? shortDate(s.licence_expiry) : "not given"}</dd>
                   <dt className="text-fg2">Phone</dt><dd>{s.phone ? <a href={`tel:${s.phone}`} className="text-gold-text">{s.phone}</a> : "—"}</dd>
                   <dt className="text-fg2">Email</dt><dd className="truncate">{s.email ?? "—"}</dd>
                   <dt className="text-fg2">Sells</dt><dd>{s.categories?.join(", ") || "—"}</dd>

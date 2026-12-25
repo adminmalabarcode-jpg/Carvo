@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import { InviteForm } from "@/components/admin/invite-form";
 import { Act } from "@/components/admin/act";
 import { PlanForm } from "@/components/admin/plan-form";
-import { Card, PageHead, Pill } from "@/components/seller/bits";
+import { Card, Figure, PageHead, Pill } from "@/components/seller/bits";
 import { setSellerStatus } from "@/app/admin/actions";
-import { formatAed } from "@/lib/format";
+import { formatAed, shortDate } from "@/lib/format";
 import { monthName, requireAdmin } from "@/lib/admin";
 import { PRODUCT_STATUS, SHOP_COLS, SHOP_STATUS, type Shop } from "@/lib/seller";
 
-export const metadata = { title: "Seller — Souq Auto Admin" };
+export const metadata = { title: "Shop — Souq Auto Admin" };
 
 export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]">) {
   const { id } = await props.params;
@@ -41,19 +41,15 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div className="grid grid-cols-3 gap-3">
-            {[["Sales", formatAed(Math.round(gross))], ["Commission", formatAed(Math.round(commission))], ["Orders", String(counted.length)]].map(([k, v]) => (
-              <Card key={k} className="flex min-w-0 flex-col gap-1 p-4">
-                <span className="truncate text-sm text-fg2">{k}</span>
-                <span className="truncate font-display text-lg font-bold tabular-nums">{v}</span>
-              </Card>
-            ))}
-          </div>
+          <Card className="flex flex-wrap gap-x-6 gap-y-3.5 p-5">
+            <Figure label="Sales" value={formatAed(gross)} note={`${counted.length} order${counted.length === 1 ? "" : "s"}`} />
+            <Figure label="Your commission" value={formatAed(commission)} />
+          </Card>
 
           <Card className="flex flex-col gap-2 p-5 text-sm">
             <h2 className="mb-1 font-display text-lg font-bold">Details</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
-              <dt className="text-fg2">Trade licence</dt><dd className="font-semibold">{shop.trade_licence_no ?? "—"}{shop.licence_expiry ? `, expires ${shop.licence_expiry}` : ""}</dd>
+              <dt className="text-fg2">Trade licence</dt><dd className="font-semibold">{shop.trade_licence_no ?? "—"}{shop.licence_expiry ? `, ends ${shortDate(shop.licence_expiry)}` : ""}</dd>
               <dt className="text-fg2">VAT TRN</dt><dd>{shop.vat_trn ?? "—"}</dd>
               <dt className="text-fg2">Phone</dt><dd>{shop.phone ? <a className="text-gold-text" href={`tel:${shop.phone}`}>{shop.phone}</a> : "—"}</dd>
               <dt className="text-fg2">Email</dt><dd className="truncate">{shop.email ?? "—"}</dd>
@@ -90,7 +86,7 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
             <div className="flex flex-wrap items-start gap-2">
               {shop.status !== "active" && <Act label={shop.status === "pending" ? "Approve shop" : "Make live again"} run={setSellerStatus.bind(null, id, "active")} />}
               {shop.status === "pending" && <Act label="Reject" tone="bad" askNote confirmLabel="Reject application" run={setSellerStatus.bind(null, id, "rejected")} />}
-              {shop.status === "active" && <Act label="Pause shop" tone="bad" askNote confirmLabel="Pause — hide from customers" notePlaceholder="Why? e.g. trade licence expired" run={setSellerStatus.bind(null, id, "suspended")} />}
+              {shop.status === "active" && <Act label="Pause shop" tone="bad" askNote confirmLabel="Pause and hide the shop" notePlaceholder="Why? e.g. trade licence expired" run={setSellerStatus.bind(null, id, "suspended")} />}
             </div>
           </Card>
           <Card className="flex flex-col gap-3 p-5">
@@ -107,7 +103,7 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
             ))}
             {(payouts ?? []).map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-2">
-                <span>Payout to {p.period_end}</span>
+                <span>Payout to {shortDate(p.period_end)}</span>
                 <span className="flex items-center gap-2"><span className="tabular-nums">{formatAed(Number(p.net))}</span><Pill tone={p.status === "paid" ? "ok" : p.status === "on_hold" ? "bad" : "wait"}>{p.status === "scheduled" ? "to pay" : p.status.replace("_", " ")}</Pill></span>
               </div>
             ))}
