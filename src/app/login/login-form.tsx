@@ -7,8 +7,9 @@ import { Car, Desert } from "@/components/car";
 import { Logo } from "@/components/logo";
 import { BackLink } from "@/components/ui";
 import { BTN } from "@/lib/ui";
-import { browserClient } from "@/lib/supabase/browser";
+import { checkCode, sendCode } from "@/lib/screen-login";
 import { syncVehicleToAccount } from "@/lib/vehicle-sync";
+import { CodeNotice } from "./code-notice";
 
 /** "050 123 4567", "501234567", "971501234567" → "+971501234567" */
 function toE164(raw: string) {
@@ -25,6 +26,9 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
   const router = useRouter();
   const [phone, setPhone] = useState(initialPhone);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [via, setVia] = useState<"screen" | "sms">("sms");
+  // the code to show as a notification while there is no SMS
+  const [shown, setShown] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +47,12 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
     if (!e164) return setError("That number looks wrong. Type it like 50 123 4567.");
     setBusy(true);
     setError(null);
-    const { error } = await browserClient().auth.signInWithOtp({ phone: e164 });
+    setShown(null);
+    const sent = await sendCode(e164).catch(() => ({ error: "No connection. Check your internet and try again." }));
     setBusy(false);
-    if (error) return setError(error.message);
+    if ("error" in sent) return setError(sent.error);
+    setVia(sent.via);
+    if (sent.via === "screen") setShown(sent.code);
     setSentTo(e164);
     setCode("");
     setWait(RESEND_SECONDS);
@@ -56,13 +63,14 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
     if (!sentTo || token.length !== 6) return;
     setBusy(true);
     setError(null);
-    const { error } = await browserClient().auth.verifyOtp({ phone: sentTo, token, type: "sms" });
-    if (error) {
+    const wrong = await checkCode(sentTo, token, via).catch(() => "No connection. Check your internet and try again.");
+    if (wrong) {
       setBusy(false);
       setCode("");
-      return setError(error.message.includes("expired") ? "That code has expired. Send a new one." : "Wrong code. Try again.");
+      return setError(wrong);
     }
-    await syncVehicleToAccount();
+    setShown(null);
+    await syncVehicleToAccount().catch(() => {});
     // someone who already chose a car goes straight to the shop
     router.replace(next === "/vehicle" && document.cookie.includes("souqauto_vehicle=") ? "/home" : next);
     router.refresh();
@@ -70,6 +78,8 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
 
   const field = "flex min-h-[54px] items-center gap-2.5 rounded-[14px] border border-ctl bg-surface px-4 text-lg focus-within:border-gold-text";
   return (
+    <>
+    {shown && <CodeNotice key={shown} code={shown} use={() => { setCode(shown); verify(shown); }} />}
     <main className="page flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col">
       <section className={`relative flex-none overflow-hidden text-st ${welcome ? "h-[46dvh] max-h-[420px] min-h-[330px]" : "h-[290px]"}`}>
         <Desert road={56} />
@@ -90,14 +100,14 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
               <b>+971</b>
               <input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel-national" autoFocus={!welcome} placeholder="50 123 4567" aria-invalid={Boolean(error)} aria-describedby="phone-help" className="min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:text-muted" />
             </span>
-            <p id="phone-help" role={error ? "alert" : undefined} className={`mt-2 text-sm ${error ? "font-semibold text-bad" : "text-fg2"}`}>{error ?? "We send a 6-digit code by SMS."}</p>
+            <p id="phone-help" role={error ? "alert" : undefined} className={`mt-2 text-sm ${error ? "font-semibold text-bad" : "text-fg2"}`}>{error ?? "We give you a 6-digit code."}</p>
             <button disabled={busy} className={`${BTN} mt-4 bg-gold text-on-gold disabled:opacity-60`}>{busy ? "Sending…" : "Send me a code"}</button>
             {welcome && <Link href="/home" className="tap mt-2 flex min-h-12 items-center justify-center font-bold">Look around first</Link>}
           </form>
         ) : (
           <div className="flex flex-col">
             <label htmlFor="code" className="font-bold">Type the 6-digit code</label>
-            <p className="mt-0.5 text-sm text-fg2">Sent by SMS to {sentTo.replace(/^\+971(\d{2})(\d{3})(\d+)$/, "+971 $1 $2 $3")}</p>
+            <p className="mt-0.5 text-sm text-fg2">{via === "sms" ? "Sent by SMS to" : "Your code is at the top of the screen, for"} {sentTo.replace(/^\+971(\d{2})(\d{3})(\d+)$/, "+971 $1 $2 $3")}</p>
             <input
               id="code" ref={codeRef} value={code} inputMode="numeric" autoComplete="one-time-code" maxLength={6} disabled={busy} placeholder="000000" aria-invalid={Boolean(error)}
               onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) verify(v); }}
@@ -105,7 +115,7 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
             />
             <p role={error ? "alert" : "status"} className={`mt-2 min-h-5 text-sm ${error ? "font-semibold text-bad" : "text-fg2"}`}>{error ?? (busy ? "Checking…" : "")}</p>
             <button type="button" disabled={wait > 0 || busy} onClick={() => send()} className={`${BTN} mt-2 bg-surface-2 disabled:text-muted`}>{wait > 0 ? `Send again in ${wait} s` : "Send a new code"}</button>
-            <button type="button" onClick={() => { setSentTo(null); setError(null); }} className="mt-2 min-h-12 font-bold underline underline-offset-4">Use another number</button>
+            <button type="button" onClick={() => { setSentTo(null); setShown(null); setError(null); }} className="mt-2 min-h-12 font-bold underline underline-offset-4">Use another number</button>
           </div>
         )}
         <div className="mt-auto pt-6">
@@ -115,5 +125,6 @@ export function LoginForm({ next, initialPhone, seller = false, welcome = false 
         </div>
       </div>
     </main>
+    </>
   );
 }

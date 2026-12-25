@@ -135,6 +135,8 @@ html, body { overscroll-behavior-y: none; }
 .arrive { animation: arrive 1.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @keyframes roll { from { transform: rotate(-900deg); } to { transform: none; } }
 .arrive .roll { animation: roll 1.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes notice { from { transform: translateY(-140%); } to { transform: none; } }
+.notice { animation: notice 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) 0.6s both; }
 @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
 .bar-up { transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @layer base { :focus-visible { outline: 3px solid var(--c-fg); outline-offset: 2px; } }
