@@ -32,26 +32,26 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
       <PageHead title="Billing" sub="Plan fees from shops, and money paid out to shops" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Card className="flex flex-col gap-1 p-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Plan fees due</span>
-          <span className="font-display text-2xl font-semibold tabular-nums">{formatAed(dueTotal)}</span>
-          <span className="text-xs text-muted">from shops, not yet paid</span>
+          <span className="text-sm text-fg2">Plan fees due</span>
+          <span className="font-display text-2xl font-bold tabular-nums">{formatAed(dueTotal)}</span>
+          <span className="text-[13px] text-fg2">from shops, not yet paid</span>
         </Card>
         <Card className="flex flex-col gap-1 p-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">To pay shops</span>
-          <span className="font-display text-2xl font-semibold tabular-nums">{formatAed(Math.round(toPay))}</span>
-          <span className="text-xs text-muted">payouts created, not yet paid</span>
+          <span className="text-sm text-fg2">To pay shops</span>
+          <span className="font-display text-2xl font-bold tabular-nums">{formatAed(Math.round(toPay))}</span>
+          <span className="text-[13px] text-fg2">payouts created, not yet paid</span>
         </Card>
         <Card className="col-span-2 flex flex-col gap-1 p-4 lg:col-span-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Delivered, not in a payout</span>
-          <span className="font-display text-2xl font-semibold tabular-nums">{formatAed(Math.round(ready))}</span>
-          <span className="text-xs text-muted">after commission</span>
+          <span className="text-sm text-fg2">Delivered, not in a payout</span>
+          <span className="font-display text-2xl font-bold tabular-nums">{formatAed(Math.round(ready))}</span>
+          <span className="text-[13px] text-fg2">after commission</span>
         </Card>
       </div>
 
       <nav aria-label="Billing" className="flex gap-2">
         {[["invoices", "Plan invoices"], ["payouts", "Payouts to shops"]].map(([k, l]) => (
           <Link key={k} href={`/admin/billing?tab=${k}`} aria-current={tab === k ? "page" : undefined}
-            className={`tap flex h-10 items-center rounded-full border px-4 text-sm font-semibold ${tab === k ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-muted"}`}>{l}</Link>
+            className={`tap flex h-11 items-center rounded-xl border px-4 text-[15px] font-semibold ${tab === k ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-fg2"}`}>{l}</Link>
         ))}
       </nav>
 
@@ -73,7 +73,7 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
                   <div key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-3 first:border-t-0">
                     <span className="flex min-w-0 flex-1 flex-col">
                       <Link href={`/admin/sellers/${i.seller_id}`} className="truncate text-sm font-semibold">{i.sellers?.name ?? i.seller_id}</Link>
-                      <span className="text-xs text-muted">{i.seller_plans?.name ?? "Plan"} · {monthName(i.period)} · due {i.due_date}</span>
+                      <span className="text-[13px] text-fg2">{i.seller_plans?.name ?? "Plan"}, {monthName(i.period)}, due {i.due_date}</span>
                     </span>
                     <span className="text-sm font-semibold tabular-nums">{formatAed(Number(i.amount_aed))}</span>
                     <Pill tone={i.status === "paid" ? "ok" : i.status === "void" ? "muted" : late ? "bad" : "wait"}>{i.status === "due" && late ? "overdue" : i.status}</Pill>
@@ -103,7 +103,7 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
                 <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-3 first:border-t-0">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <Link href={`/admin/sellers/${p.seller_id}`} className="truncate text-sm font-semibold">{p.sellers?.name ?? p.seller_id}</Link>
-                    <span className="text-xs text-muted">{p.period_start} → {p.period_end} · sales {formatAed(Number(p.gross))} − commission {formatAed(Number(p.commission))}</span>
+                    <span className="text-[13px] text-fg2">{p.period_start} → {p.period_end}, sales {formatAed(Number(p.gross))} − commission {formatAed(Number(p.commission))}</span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{formatAed(Number(p.net))}</span>
                   <Pill tone={p.status === "paid" ? "ok" : p.status === "on_hold" ? "bad" : "wait"}>{p.status === "scheduled" ? "to pay" : p.status.replace("_", " ")}</Pill>

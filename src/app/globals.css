@@ -136,7 +136,7 @@ html, body { overscroll-behavior-y: none; }
 @keyframes roll { from { transform: rotate(-900deg); } to { transform: none; } }
 .arrive .roll { animation: roll 1.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
-.grow { transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.bar-up { transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @layer base { :focus-visible { outline: 3px solid var(--c-fg); outline-offset: 2px; } }
 input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color: var(--c-gold-text); }
 button, select, [role="button"] { cursor: pointer; }

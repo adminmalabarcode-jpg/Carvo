@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { registerShop, saveShop } from "@/app/seller/actions";
 import { EMIRATES } from "@/lib/orders";
 
-const field = "h-12 w-full rounded-[14px] border border-line bg-surface-2 px-3.5 text-fg outline-none focus:border-gold";
+const field = "h-12 w-full rounded-xl border border-ctl bg-ground px-3.5 text-fg outline-none focus:border-gold-text";
 const label = "flex flex-col gap-1.5 text-sm font-semibold";
 
 export type ShopFormData = {
@@ -33,8 +33,8 @@ export function ShopForm({ initial, categories }: { initial: ShopFormData; categ
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex flex-col gap-5">
-      <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
-        <h2 className="font-display text-lg font-semibold">Shop</h2>
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
+        <h2 className="font-display text-lg font-bold">Shop</h2>
         <label className={label}>
           Shop name
           <input className={field} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Al Noor Car Accessories" maxLength={80} required />
@@ -59,9 +59,9 @@ export function ShopForm({ initial, categories }: { initial: ShopFormData; categ
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3">
           <span className="flex flex-col">
             <span className="text-sm font-semibold">We fit products at our shop</span>
-            <span className="text-xs text-muted">Customers can book fitting when they buy</span>
+            <span className="text-[13px] text-fg2">Customers can book fitting when they buy</span>
           </span>
-          <input type="checkbox" checked={f.installation} onChange={(e) => set("installation", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold)]" />
+          <input type="checkbox" checked={f.installation} onChange={(e) => set("installation", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold-text)]" />
         </label>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-semibold">What do you sell?</legend>
@@ -74,7 +74,7 @@ export function ShopForm({ initial, categories }: { initial: ShopFormData; categ
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleCat(c.slug)}
-                  className={`tap h-10 rounded-full border px-4 text-sm ${on ? "border-transparent bg-gold font-semibold" : "border-line bg-surface-2"}`}
+                  className={`tap h-11 rounded-xl border px-4 text-sm ${on ? "border-transparent bg-gold font-semibold" : "border-line bg-surface-2"}`}
                 >
                   {c.name}
                 </button>
@@ -84,10 +84,10 @@ export function ShopForm({ initial, categories }: { initial: ShopFormData; categ
         </fieldset>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
         <div className="flex flex-col">
-          <h2 className="font-display text-lg font-semibold">Licence & tax</h2>
-          <span className="text-xs text-muted">Needed to approve your shop and to put on customer invoices.</span>
+          <h2 className="font-display text-lg font-bold">Licence & tax</h2>
+          <span className="text-[13px] text-fg2">Needed to approve your shop and to put on customer invoices.</span>
         </div>
         <label className={label}>
           Trade licence number
@@ -111,7 +111,7 @@ export function ShopForm({ initial, categories }: { initial: ShopFormData; categ
         {msg && (msg.error || msg.ok) && (
           <p role={msg.error ? "alert" : "status"} className={`text-sm ${msg.error ? "text-bad" : "text-ok"}`}>{msg.error ?? msg.ok}</p>
         )}
-        <button disabled={pending} className="tap h-12 rounded-full bg-gold font-bold disabled:opacity-60">
+        <button disabled={pending} className="tap h-12 rounded-xl bg-gold font-bold disabled:opacity-60">
           {pending ? "Saving…" : joining ? "Register my shop" : "Save shop details"}
         </button>
       </div>

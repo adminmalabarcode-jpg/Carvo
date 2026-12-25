@@ -45,13 +45,13 @@ export function Act({
           onChange={(e) => setNote(e.target.value)}
           placeholder={notePlaceholder ?? "Reason (the seller will see this)"}
           maxLength={300}
-          className="h-20 resize-none rounded-xl border border-line bg-surface p-3 text-sm outline-none focus:border-gold"
+          className="h-20 resize-none rounded-xl border border-line bg-surface p-3 text-sm outline-none focus:border-gold-text"
         />
         <div className="flex gap-2">
-          <button disabled={pending} onClick={() => go(note)} className={`tap flex-1 rounded-full ${h} ${tone === "bad" ? "bg-bad font-bold text-white" : cls} disabled:opacity-60`}>
+          <button disabled={pending} onClick={() => go(note)} className={`tap flex-1 rounded-xl ${h} ${tone === "bad" ? "bg-bad font-bold text-ground" : cls} disabled:opacity-60`}>
             {pending ? "Saving…" : confirmLabel ?? label}
           </button>
-          <button disabled={pending} onClick={() => setOpen(false)} className={`tap rounded-full border border-line ${h} font-semibold`}>Cancel</button>
+          <button disabled={pending} onClick={() => setOpen(false)} className={`tap rounded-xl border border-ctl ${h} font-semibold`}>Cancel</button>
         </div>
         {msg?.error && <p role="alert" className="text-sm text-bad">{msg.error}</p>}
       </div>
@@ -59,11 +59,11 @@ export function Act({
   }
   return (
     <span className="inline-flex flex-col gap-1">
-      <button disabled={pending} onClick={() => (askNote ? setOpen(true) : go())} className={`tap rounded-full ${h} ${cls} disabled:opacity-60`}>
+      <button disabled={pending} onClick={() => (askNote ? setOpen(true) : go())} className={`tap rounded-xl ${h} ${cls} disabled:opacity-60`}>
         {pending ? "Saving…" : label}
       </button>
       {msg && (msg.error || msg.ok) && (
-        <span role={msg.error ? "alert" : "status"} className={`text-xs ${msg.error ? "text-bad" : "text-ok"}`}>{msg.error ?? msg.ok}</span>
+        <span role={msg.error ? "alert" : "status"} className={`text-[13px] ${msg.error ? "text-bad" : "text-ok"}`}>{msg.error ?? msg.ok}</span>
       )}
     </span>
   );

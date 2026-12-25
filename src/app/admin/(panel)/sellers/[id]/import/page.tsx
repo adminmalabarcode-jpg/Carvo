@@ -20,13 +20,12 @@ export default async function AdminImport(props: PageProps<"/admin/sellers/[id]/
   }
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead back={`/admin/sellers/${id}`} title="Import products" sub={`Into ${shop.name} · products go live straight away`} />
+      <PageHead back={`/admin/sellers/${id}`} title="Import from Excel" sub={`Into ${shop.name}, products go live straight away`} />
       {sp.new === "1" && (
-        <p role="status" className="rounded-2xl border border-ok/30 bg-ok/10 px-4 py-3 text-sm text-ok">Shop created. Now bring in its products — or skip and do it later from the shop page.</p>
+        <p role="status" className="rounded-2xl bg-ok-soft px-4 py-3 text-sm text-ok">Shop created. Now bring in its products — or skip and do it later from the shop page.</p>
       )}
       <ImportProducts
         shopId={id}
-        shopName={shop.name}
         categories={cats.map((c) => ({ slug: c.slug, name: c.name }))}
         existingSkus={skus}
         admin

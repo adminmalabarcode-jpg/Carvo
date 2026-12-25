@@ -36,57 +36,57 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
 
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead back="/admin/sellers" title={shop.name} sub={`${shop.emirate} · joined ${new Date(shop.created_at).toLocaleDateString("en-AE", { month: "short", year: "numeric" })}`} action={<Pill tone={st.tone}>{st.label}</Pill>} />
-      {shop.status_note && <p className="rounded-2xl border border-bad/30 bg-bad/10 px-4 py-3 text-sm">Note to seller: {shop.status_note}</p>}
+      <PageHead back="/admin/sellers" title={shop.name} sub={`${shop.emirate}, joined ${new Date(shop.created_at).toLocaleDateString("en-AE", { month: "short", year: "numeric" })}`} action={<Pill tone={st.tone}>{st.label}</Pill>} />
+      {shop.status_note && <p className="rounded-2xl bg-bad-soft px-4 py-3 text-sm">Note to seller: {shop.status_note}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="grid grid-cols-3 gap-3">
             {[["Sales", formatAed(Math.round(gross))], ["Commission", formatAed(Math.round(commission))], ["Orders", String(counted.length)]].map(([k, v]) => (
               <Card key={k} className="flex min-w-0 flex-col gap-1 p-4">
-                <span className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{k}</span>
-                <span className="truncate font-display text-lg font-semibold tabular-nums">{v}</span>
+                <span className="truncate text-sm text-fg2">{k}</span>
+                <span className="truncate font-display text-lg font-bold tabular-nums">{v}</span>
               </Card>
             ))}
           </div>
 
           <Card className="flex flex-col gap-2 p-5 text-sm">
-            <h2 className="mb-1 font-display text-lg font-semibold">Details</h2>
+            <h2 className="mb-1 font-display text-lg font-bold">Details</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
-              <dt className="text-muted">Trade licence</dt><dd className="font-semibold">{shop.trade_licence_no ?? "—"}{shop.licence_expiry ? ` · expires ${shop.licence_expiry}` : ""}</dd>
-              <dt className="text-muted">VAT TRN</dt><dd>{shop.vat_trn ?? "—"}</dd>
-              <dt className="text-muted">Phone</dt><dd>{shop.phone ? <a className="text-gold-text" href={`tel:${shop.phone}`}>{shop.phone}</a> : "—"}</dd>
-              <dt className="text-muted">Email</dt><dd className="truncate">{shop.email ?? "—"}</dd>
-              <dt className="text-muted">Sells</dt><dd>{shop.categories.join(", ") || "—"}</dd>
-              <dt className="text-muted">Fitting</dt><dd>{shop.offers_installation ? "Yes, at the shop" : "No"}</dd>
-              <dt className="text-muted">Team</dt>
-              <dd>{people.length ? people.map((p, i) => <span key={i} className="block">{p.profiles?.full_name ?? p.profiles?.phone ?? "—"} · {p.role}</span>) : <InviteForm id={id} phone={(shop as unknown as { invite_phone: string | null }).invite_phone ?? ""} />}</dd>
+              <dt className="text-fg2">Trade licence</dt><dd className="font-semibold">{shop.trade_licence_no ?? "—"}{shop.licence_expiry ? `, expires ${shop.licence_expiry}` : ""}</dd>
+              <dt className="text-fg2">VAT TRN</dt><dd>{shop.vat_trn ?? "—"}</dd>
+              <dt className="text-fg2">Phone</dt><dd>{shop.phone ? <a className="text-gold-text" href={`tel:${shop.phone}`}>{shop.phone}</a> : "—"}</dd>
+              <dt className="text-fg2">Email</dt><dd className="truncate">{shop.email ?? "—"}</dd>
+              <dt className="text-fg2">Sells</dt><dd>{shop.categories.join(", ") || "—"}</dd>
+              <dt className="text-fg2">Fitting</dt><dd>{shop.offers_installation ? "Yes, at the shop" : "No"}</dd>
+              <dt className="text-fg2">Team</dt>
+              <dd>{people.length ? people.map((p, i) => <span key={i} className="block">{p.profiles?.full_name ?? p.profiles?.phone ?? "—"}, {p.role}</span>) : <InviteForm id={id} phone={(shop as unknown as { invite_phone: string | null }).invite_phone ?? ""} />}</dd>
             </dl>
           </Card>
 
           <Card className="flex flex-col p-5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold">Products ({prods?.length ?? 0})</h2>
-              <Link href={`/admin/sellers/${id}/import`} className="tap flex h-9 items-center rounded-full border border-gold/50 px-3.5 text-[13px] font-semibold text-gold-text">Import from Excel</Link>
+              <h2 className="font-display text-lg font-bold">Products ({prods?.length ?? 0})</h2>
+              <Link href={`/admin/sellers/${id}/import`} className="tap flex h-11 items-center rounded-xl border border-ctl px-3.5 text-[15px] font-semibold text-gold-text">Import from Excel</Link>
             </div>
             {(prods ?? []).slice(0, 12).map((p) => {
               const ps = PRODUCT_STATUS[p.status] ?? { label: p.status, tone: "muted" as const };
               return (
                 <div key={p.id} className="flex items-center gap-3 border-t border-line py-2.5 text-sm first:border-t-0">
                   <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                  <span className="tabular-nums text-muted">{p.stock} in stock</span>
+                  <span className="tabular-nums text-fg2">{p.stock} in stock</span>
                   <Pill tone={ps.tone}>{ps.label}</Pill>
                 </div>
               );
             })}
-            {(prods?.length ?? 0) > 12 && <span className="pt-2 text-xs text-muted">+ {(prods?.length ?? 0) - 12} more</span>}
+            {(prods?.length ?? 0) > 12 && <span className="pt-2 text-[13px] text-fg2">+ {(prods?.length ?? 0) - 12} more</span>}
           </Card>
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
           <Card className="flex flex-col gap-3 p-5">
-            <h2 className="font-display text-lg font-semibold">Status</h2>
-            <span className="text-sm text-muted">{st.note}</span>
+            <h2 className="font-display text-lg font-bold">Status</h2>
+            <span className="text-sm text-fg2">{st.note}</span>
             <div className="flex flex-wrap items-start gap-2">
               {shop.status !== "active" && <Act label={shop.status === "pending" ? "Approve shop" : "Make live again"} run={setSellerStatus.bind(null, id, "active")} />}
               {shop.status === "pending" && <Act label="Reject" tone="bad" askNote confirmLabel="Reject application" run={setSellerStatus.bind(null, id, "rejected")} />}
@@ -94,14 +94,14 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
             </div>
           </Card>
           <Card className="flex flex-col gap-3 p-5">
-            <h2 className="font-display text-lg font-semibold">Plan & commission</h2>
+            <h2 className="font-display text-lg font-bold">Plan & commission</h2>
             <PlanForm id={id} planId={shop.plan_id ?? "starter"} commission={shop.commission_pct != null ? String(shop.commission_pct) : ""} plans={(plans ?? []).map((p) => ({ ...p, monthly_fee_aed: Number(p.monthly_fee_aed), commission_pct: Number(p.commission_pct) }))} />
           </Card>
           <Card className="flex flex-col gap-2 p-5 text-sm">
-            <h2 className="mb-1 font-display text-lg font-semibold">Invoices & payouts</h2>
+            <h2 className="mb-1 font-display text-lg font-bold">Invoices & payouts</h2>
             {(invoices ?? []).map((i) => (
               <div key={i.id} className="flex items-center justify-between gap-2">
-                <span>Plan · {monthName(i.period)}</span>
+                <span>Plan, {monthName(i.period)}</span>
                 <span className="flex items-center gap-2"><span className="tabular-nums">{formatAed(Number(i.amount_aed))}</span><Pill tone={i.status === "paid" ? "ok" : i.status === "void" ? "muted" : "wait"}>{i.status}</Pill></span>
               </div>
             ))}
@@ -111,7 +111,7 @@ export default async function SellerDetail(props: PageProps<"/admin/sellers/[id]
                 <span className="flex items-center gap-2"><span className="tabular-nums">{formatAed(Number(p.net))}</span><Pill tone={p.status === "paid" ? "ok" : p.status === "on_hold" ? "bad" : "wait"}>{p.status === "scheduled" ? "to pay" : p.status.replace("_", " ")}</Pill></span>
               </div>
             ))}
-            {!invoices?.length && !payouts?.length && <span className="text-muted">Nothing yet. Create them in Billing.</span>}
+            {!invoices?.length && !payouts?.length && <span className="text-fg2">Nothing yet. Create them in Billing.</span>}
           </Card>
         </div>
       </div>

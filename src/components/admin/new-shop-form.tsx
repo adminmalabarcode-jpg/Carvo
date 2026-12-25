@@ -5,9 +5,9 @@ import { useState, useTransition } from "react";
 import { createShop, type NewShopInput } from "@/app/admin/actions";
 import { EMIRATES } from "@/lib/orders";
 
-const field = "h-12 w-full rounded-[14px] border border-line bg-surface-2 px-3.5 text-fg outline-none focus:border-gold";
+const field = "h-12 w-full rounded-xl border border-ctl bg-ground px-3.5 text-fg outline-none focus:border-gold-text";
 const label = "flex flex-col gap-1.5 text-sm font-semibold";
-const hint = "text-xs font-normal text-muted";
+const hint = "text-[13px] font-normal text-fg2";
 
 export function NewShopForm({ plans, categories }: { plans: { id: string; name: string; monthly_fee_aed: number; commission_pct: number }[]; categories: { slug: string; name: string }[] }) {
   const router = useRouter();
@@ -33,8 +33,8 @@ export function NewShopForm({ plans, categories }: { plans: { id: string; name: 
       }}
       className="grid gap-5 lg:grid-cols-2"
     >
-      <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
-        <h2 className="font-display text-lg font-semibold">Business</h2>
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
+        <h2 className="font-display text-lg font-bold">Business</h2>
         <label className={label}>Shop name<input className={field} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Al Noor Car Accessories" required /></label>
         <label className={label}>
           Emirate
@@ -58,7 +58,7 @@ export function NewShopForm({ plans, categories }: { plans: { id: string; name: 
               return (
                 <button key={c.slug} type="button" aria-pressed={on}
                   onClick={() => set("categories", on ? f.categories.filter((x) => x !== c.slug) : [...f.categories, c.slug])}
-                  className={`tap h-10 rounded-full border px-4 text-sm ${on ? "border-transparent bg-gold font-semibold" : "border-line bg-surface-2"}`}>
+                  className={`tap h-11 rounded-xl border px-4 text-sm ${on ? "border-transparent bg-gold font-semibold" : "border-line bg-surface-2"}`}>
                   {c.name}
                 </button>
               );
@@ -67,13 +67,13 @@ export function NewShopForm({ plans, categories }: { plans: { id: string; name: 
         </fieldset>
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3">
           <span className="text-sm font-semibold">Fits products at the shop</span>
-          <input type="checkbox" checked={f.installation} onChange={(e) => set("installation", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold)]" />
+          <input type="checkbox" checked={f.installation} onChange={(e) => set("installation", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold-text)]" />
         </label>
       </section>
 
       <div className="flex flex-col gap-5">
-        <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
-          <h2 className="font-display text-lg font-semibold">Plan & billing</h2>
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
+          <h2 className="font-display text-lg font-bold">Plan & billing</h2>
           <label className={label}>
             Plan
             <select className={field} value={f.planId} onChange={(e) => set("planId", e.target.value)}>
@@ -87,22 +87,22 @@ export function NewShopForm({ plans, categories }: { plans: { id: string; name: 
           <label className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3">
             <span className="flex flex-col">
               <span className="text-sm font-semibold">Live straight away</span>
-              <span className="text-xs text-muted">Off = stays “In review” until you approve it</span>
+              <span className="text-[13px] text-fg2">Off = stays “In review” until you approve it</span>
             </span>
-            <input type="checkbox" checked={f.live} onChange={(e) => set("live", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold)]" />
+            <input type="checkbox" checked={f.live} onChange={(e) => set("live", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold-text)]" />
           </label>
         </section>
 
-        <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
           <div className="flex flex-col">
-            <h2 className="font-display text-lg font-semibold">Owner login</h2>
-            <span className="text-xs text-muted">When the owner logs in to Souq Auto with this mobile number, they get this shop&apos;s seller panel.</span>
+            <h2 className="font-display text-lg font-bold">Owner login</h2>
+            <span className="text-[13px] text-fg2">When the owner logs in to Souq Auto with this mobile number, they get this shop&apos;s seller panel.</span>
           </div>
           <label className={label}>Owner mobile<input className={field} inputMode="tel" value={f.ownerPhone} onChange={(e) => set("ownerPhone", e.target.value)} placeholder="050 123 4567" /></label>
         </section>
 
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-        <button disabled={pending} className="tap h-12 rounded-full bg-gold font-bold disabled:opacity-60">
+        <button disabled={pending} className="tap h-12 rounded-xl bg-gold font-bold disabled:opacity-60">
           {pending ? "Creating…" : "Create shop and import products →"}
         </button>
       </div>

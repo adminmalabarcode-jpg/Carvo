@@ -61,33 +61,33 @@ export default async function AdminHome() {
   return (
     <main className="page flex flex-col gap-5">
       <PageHead
-        action={<LogoutButton to="/admin/login" className="tap h-10 rounded-full border border-line px-4 text-sm font-semibold text-bad disabled:opacity-60 md:hidden" />}
+        action={<LogoutButton to="/admin/login" className="tap h-11 rounded-xl border border-ctl px-4 text-[15px] font-semibold text-bad disabled:opacity-60 md:hidden" />}
         title="Marketplace" sub={new Date(month + "T00:00:00Z").toLocaleDateString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" })} />
 
       {(waitingShops.length > 0 || (pendingProducts.count ?? 0) > 0) && (
-        <Link href="/admin/review" className="tap flex items-center gap-3 rounded-[22px] bg-gold p-4">
+        <Link href="/admin/review" className="tap flex items-center gap-3 rounded-2xl bg-gold p-4">
           <span className="flex flex-1 flex-col">
             <b>Waiting for your review</b>
             <span className="text-sm opacity-80">
-              {waitingShops.length} new shop{waitingShops.length === 1 ? "" : "s"} · {pendingProducts.count ?? 0} product{pendingProducts.count === 1 ? "" : "s"}
-              {unverified.count ? ` · ${unverified.count} car fits to check` : ""}
+              {waitingShops.length} new shop{waitingShops.length === 1 ? "" : "s"}, {pendingProducts.count ?? 0} product{pendingProducts.count === 1 ? "" : "s"}
+              {unverified.count ? `, ${unverified.count} car fits to check` : ""}
             </span>
           </span>
           <span aria-hidden="true" className="text-xl">→</span>
         </Link>
       )}
 
-      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { k: "Sales this month", v: formatAed(Math.round(s.gmv)), n: `${s.orders} shop order${s.orders === 1 ? "" : "s"}` },
           { k: "Commission", v: formatAed(Math.round(s.commission)), n: "earned this month" },
-          { k: "Plan fees", v: formatAed(subs), n: `${live.length} live shop${live.length === 1 ? "" : "s"} · ${billed.length} invoiced` },
+          { k: "Plan fees", v: formatAed(subs), n: `${live.length} live shop${live.length === 1 ? "" : "s"}, ${billed.length} invoiced` },
           { k: "Owed to shops", v: formatAed(Math.round(owed)), n: "payouts not yet paid" },
         ].map((t) => (
           <Card key={t.k} className="flex flex-col gap-1 p-4">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.k}</span>
-            <span className="font-display text-2xl font-semibold tabular-nums">{t.v}</span>
-            <span className="text-xs text-muted">{t.n}</span>
+            <span className="text-sm text-fg2">{t.k}</span>
+            <span className="font-display text-2xl font-bold tabular-nums">{t.v}</span>
+            <span className="text-[13px] text-fg2">{t.n}</span>
           </Card>
         ))}
       </div>
@@ -95,20 +95,20 @@ export default async function AdminHome() {
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card className="flex flex-col gap-4 p-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-semibold">Sales, last 7 days</h2>
-            <span className="text-sm font-semibold tabular-nums text-muted">{formatAed(s.days.reduce((a, d) => a + d.total, 0))}</span>
+            <h2 className="font-display text-lg font-bold">Sales, last 7 days</h2>
+            <span className="text-sm font-semibold tabular-nums text-fg2">{formatAed(s.days.reduce((a, d) => a + d.total, 0))}</span>
           </div>
           <SalesChart days={s.days} />
         </Card>
         <Card className="flex flex-col gap-3 p-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-semibold">Top shops this month</h2>
-            <Link href="/admin/sellers" className="text-xs font-semibold text-gold-text">All sellers</Link>
+            <h2 className="font-display text-lg font-bold">Top shops this month</h2>
+            <Link href="/admin/sellers" className="text-[13px] font-semibold text-gold-text">All sellers</Link>
           </div>
-          {s.top.length === 0 && <span className="text-sm text-muted">No sales yet this month.</span>}
+          {s.top.length === 0 && <span className="text-sm text-fg2">No sales yet this month.</span>}
           {s.top.map(([id, total], i) => (
             <Link key={id} href={`/admin/sellers/${id}`} className="tap flex items-center gap-3">
-              <span className="w-5 text-sm font-semibold text-muted">{i + 1}</span>
+              <span className="w-5 text-sm font-semibold text-fg2">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name(id)}</span>
               <span className="text-sm tabular-nums">{formatAed(Math.round(total))}</span>
             </Link>
@@ -116,7 +116,7 @@ export default async function AdminHome() {
           <div className="mt-2 grid grid-cols-3 gap-2 text-center">
             {[["Live", live.length, "ok"], ["In review", waitingShops.length, "wait"], ["Paused", shops.filter((x) => x.status === "suspended").length, "bad"]].map(([k, v, t]) => (
               <div key={k as string} className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3">
-                <span className="font-display text-xl font-semibold">{v}</span>
+                <span className="font-display text-xl font-bold">{v}</span>
                 <Pill tone={t as "ok" | "wait" | "bad"}>{k}</Pill>
               </div>
             ))}

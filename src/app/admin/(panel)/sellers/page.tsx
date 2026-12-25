@@ -33,7 +33,7 @@ export default async function Sellers(props: PageProps<"/admin/sellers">) {
 
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead title="Sellers" sub={`${sellers?.length ?? 0} shops`} action={<Link href="/admin/sellers/new" className="tap flex h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-bold"><IconPlus size={18} /> Add shop</Link>} />
+      <PageHead title="Sellers" sub={`${sellers?.length ?? 0} shops`} action={<Link href="/admin/sellers/new" className="tap flex h-11 items-center gap-1.5 rounded-xl bg-gold px-4 text-[15px] font-bold"><IconPlus size={18} /> Add shop</Link>} />
       <form className="flex h-12 items-center gap-2.5 rounded-full border border-line bg-surface px-4">
         <IconSearch color="var(--c-muted)" />
         {f !== "all" && <input type="hidden" name="f" value={f} />}
@@ -45,7 +45,7 @@ export default async function Sellers(props: PageProps<"/admin/sellers">) {
             key={x.key}
             href={`/admin/sellers?f=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             aria-current={x.key === f ? "page" : undefined}
-            className={`tap flex h-9 flex-none items-center rounded-full border px-3.5 text-sm font-semibold ${x.key === f ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-muted"}`}
+            className={`tap flex h-11 flex-none items-center rounded-xl border px-3.5 text-[15px] font-semibold ${x.key === f ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-fg2"}`}
           >
             {x.label}
           </Link>
@@ -54,7 +54,7 @@ export default async function Sellers(props: PageProps<"/admin/sellers">) {
       {list.length === 0 ? (
         <Empty title="No sellers match" />
       ) : (
-        <div className="stagger grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {list.map((s) => {
             const st = SHOP_STATUS[s.status];
             return (
@@ -64,14 +64,14 @@ export default async function Sellers(props: PageProps<"/admin/sellers">) {
                     <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-gold font-display text-sm font-bold">{s.initials ?? s.name.slice(0, 2).toUpperCase()}</span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <b className="truncate">{s.name}</b>
-                      <span className="text-xs text-muted">{s.emirate} · {s.seller_plans?.name ?? "No plan"} · {s.commission_pct ?? s.seller_plans?.commission_pct ?? "—"}%</span>
+                      <span className="text-[13px] text-fg2">{s.emirate}, {s.seller_plans?.name ?? "No plan"}, {s.commission_pct ?? s.seller_plans?.commission_pct ?? "—"}%</span>
                     </span>
                     <Pill tone={st.tone}>{st.label}</Pill>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div className="rounded-xl bg-surface-2 p-2"><div className="font-semibold tabular-nums">{formatAed(Math.round(sales(s.id)))}</div><div className="text-muted">sales</div></div>
-                    <div className="rounded-xl bg-surface-2 p-2"><div className="font-semibold">{live(s.id)}</div><div className="text-muted">live products</div></div>
-                    <div className="rounded-xl bg-surface-2 p-2"><div className="font-semibold">{Number(s.rating) ? `★ ${s.rating}` : "—"}</div><div className="text-muted">rating</div></div>
+                  <div className="grid grid-cols-3 gap-2 text-center text-[13px]">
+                    <div className="rounded-xl bg-surface-2 p-2"><div className="font-semibold tabular-nums">{formatAed(Math.round(sales(s.id)))}</div><div className="text-fg2">sales</div></div>
+                    <div className="rounded-xl bg-surface-2 p-2"><div className="font-semibold">{live(s.id)}</div><div className="text-fg2">live products</div></div>
+                    <div className="rounded-xl bg-surface-2 p-2"><div className="font-semibold">{Number(s.rating) ? `★ ${s.rating}` : "—"}</div><div className="text-fg2">rating</div></div>
                   </div>
                 </Card>
               </Link>

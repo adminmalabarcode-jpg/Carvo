@@ -54,8 +54,8 @@ export default async function AdminOrders(props: PageProps<"/admin/orders">) {
           const on = x.key === f;
           return (
             <Link key={x.key} href={`/admin/orders?f=${x.key}`} aria-current={on ? "page" : undefined}
-              className={`tap flex h-9 flex-none items-center gap-2 rounded-full border px-3.5 text-sm font-semibold ${on ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-muted"}`}>
-              {x.label}<span className={`rounded-full px-1.5 text-[11px] ${on ? "bg-ground/20" : "bg-surface-2"}`}>{n}</span>
+              className={`tap flex h-11 flex-none items-center gap-2 rounded-xl border px-3.5 text-[15px] font-semibold ${on ? "border-transparent bg-fg text-ground" : "border-line bg-surface text-fg2"}`}>
+              {x.label}<span className={`rounded-full px-1.5 text-[13px] ${on ? "bg-ground/20" : "bg-surface-2"}`}>{n}</span>
             </Link>
           );
         })}
@@ -63,15 +63,15 @@ export default async function AdminOrders(props: PageProps<"/admin/orders">) {
       {list.length === 0 ? (
         <Empty title="No orders here" />
       ) : (
-        <div className="stagger grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2">
           {list.map((o) => (
             <Card key={o.id} className="flex flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
                 <span className="flex flex-col">
                   <b>#{o.id}</b>
-                  <span className="text-xs text-muted">
-                    {timeAgo(o.created_at)} · {DELIVERY[o.delivery_option as DeliveryOption]?.label} · {PAYMENT[o.payment_method as PaymentOption]}
-                    {o.payment_status === "paid" ? " · paid" : ""}
+                  <span className="text-[13px] text-fg2">
+                    {timeAgo(o.created_at)}, {DELIVERY[o.delivery_option as DeliveryOption]?.label}, {PAYMENT[o.payment_method as PaymentOption]}
+                    {o.payment_status === "paid" ? ", paid" : ""}
                   </span>
                 </span>
                 <b className="whitespace-nowrap tabular-nums">{formatAed(Number(o.total))}</b>
@@ -82,7 +82,7 @@ export default async function AdminOrders(props: PageProps<"/admin/orders">) {
                   return (
                     <li key={s.id} className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm">
                       <Link href={`/admin/sellers/${s.seller_id}`} className="min-w-0 flex-1 truncate font-semibold">{s.sellers?.name ?? s.seller_id}</Link>
-                      <span className="tabular-nums text-muted">{formatAed(Number(s.subtotal))}</span>
+                      <span className="tabular-nums text-fg2">{formatAed(Number(s.subtotal))}</span>
                       <Pill tone={step.tone}>{step.label}</Pill>
                     </li>
                   );

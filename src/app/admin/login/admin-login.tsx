@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LogoMark } from "@/components/logo";
 import { browserClient } from "@/lib/supabase/browser";
 
-const field = "h-[52px] w-full rounded-[14px] border border-line bg-surface px-4 text-fg outline-none focus:border-gold";
+const field = "h-[52px] w-full rounded-[14px] border border-line bg-surface px-4 text-fg outline-none focus:border-gold-text";
 
 /** Super admin sign-in: email + password, straight to the admin panel. */
 export function AdminLogin({ next }: { next: string }) {
@@ -45,12 +45,12 @@ export function AdminLogin({ next }: { next: string }) {
         <LogoMark size={44} />
         <span className="flex flex-col leading-tight">
           <span className="font-display text-lg font-bold">Souq Auto</span>
-          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-text">Super admin</span>
+          <span className="text-[13px] font-bold uppercase tracking-[0.22em] text-gold-text">Super admin</span>
         </span>
       </div>
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-[28px] font-semibold">Admin login</h1>
-        <p className="text-sm text-muted">Log in with your admin email and password.</p>
+        <p className="text-sm text-fg2">Log in with your admin email and password.</p>
       </div>
       <form onSubmit={signIn} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -63,8 +63,8 @@ export function AdminLogin({ next }: { next: string }) {
         </label>
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
         {note && <p role="status" className="text-sm text-ok">{note}</p>}
-        <button disabled={busy} className="tap h-[54px] rounded-full bg-gold font-bold disabled:opacity-60">{busy ? "Checking…" : "Continue"}</button>
-        <button type="button" onClick={forgot} className="tap self-start text-sm font-semibold text-gold-text">Forgot password?</button>
+        <button disabled={busy} className="tap h-[54px] rounded-xl bg-gold font-bold disabled:opacity-60">{busy ? "Checking…" : "Continue"}</button>
+        <button type="button" onClick={forgot} className="tap self-start text-[15px] font-semibold text-gold-text">Forgot password?</button>
       </form>
     </main>
   );

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LogoMark } from "@/components/logo";
 import { browserClient } from "@/lib/supabase/browser";
 
-const field = "h-[52px] w-full rounded-[14px] border border-line bg-surface px-4 text-fg outline-none focus:border-gold";
+const field = "h-[52px] w-full rounded-[14px] border border-line bg-surface px-4 text-fg outline-none focus:border-gold-text";
 
 /** Set the admin password, then go to the admin panel. */
 export function AdminSecurity({ next, email }: { next: string; email: string | null }) {
@@ -34,12 +34,12 @@ export function AdminSecurity({ next, email }: { next: string; email: string | n
         <LogoMark size={44} />
         <span className="flex flex-col leading-tight">
           <span className="font-display text-lg font-bold">Souq Auto</span>
-          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-text">Super admin</span>
+          <span className="text-[13px] font-bold uppercase tracking-[0.22em] text-gold-text">Super admin</span>
         </span>
       </div>
       <form onSubmit={save} className="flex flex-col gap-4">
         <h1 className="font-display text-[26px] font-semibold">Set your admin password</h1>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-fg2">
           {email ? <>You&apos;ll log in with <b className="text-fg">{email}</b> and this password.</> : "This account has no email yet."}
         </p>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -50,9 +50,9 @@ export function AdminSecurity({ next, email }: { next: string; email: string | n
           Type it again
           <input className={field} type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required minLength={12} />
         </label>
-        <p className="text-xs text-muted">At least 12 characters. Don&apos;t reuse a password from another site.</p>
+        <p className="text-[13px] text-fg2">At least 12 characters. Don&apos;t reuse a password from another site.</p>
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-        <button disabled={busy || !email} className="tap h-[54px] rounded-full bg-gold font-bold disabled:opacity-60">{busy ? "Saving…" : "Save and open admin"}</button>
+        <button disabled={busy || !email} className="tap h-[54px] rounded-xl bg-gold font-bold disabled:opacity-60">{busy ? "Saving…" : "Save and open admin"}</button>
       </form>
     </main>
   );

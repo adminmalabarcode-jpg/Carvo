@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { deleteProduct, saveProduct, type ProductInput } from "@/app/seller/actions";
 import { IconCamera, IconX } from "@/components/icons";
+import { formatAed } from "@/lib/format";
 import { browserClient } from "@/lib/supabase/browser";
 
 type Opt = { id: string; name: string };
@@ -23,12 +24,12 @@ export type ProductFormData = {
   universal: boolean;
   images: string[];
   vehicleIds: string[];
-  stockPhoto?: string;
+  stockPhoto?: boolean;
 };
 
-const field = "h-12 w-full rounded-[14px] border border-line bg-surface-2 px-3.5 text-fg outline-none focus:border-gold";
+const field = "h-12 w-full rounded-xl border border-ctl bg-ground px-3.5 text-fg outline-none focus:border-gold-text";
 const label = "flex flex-col gap-1.5 text-sm font-semibold";
-const hint = "ml-1 text-xs font-normal text-muted";
+const hint = "ml-1 text-[13px] font-normal text-fg2";
 
 /** Shrinks a phone photo to at most 1600px wide JPEG before upload (keeps pages fast and under the 5 MB limit). */
 async function shrink(file: File): Promise<Blob> {
@@ -49,9 +50,10 @@ function yearsLabel(years: number[]) {
 }
 
 export function ProductForm({
-  shopId, categories, makes, models, vehicles, initial, verified,
+  shopId, categories, makes, models, vehicles, initial, verified, commission,
 }: {
   shopId: string;
+  commission: number;
   categories: { slug: string; name: string }[];
   makes: Opt[];
   models: (Opt & { makeId: string })[];
@@ -167,10 +169,10 @@ export function ProductForm({
   return (
     <form onSubmit={(e) => e.preventDefault()} className="grid gap-5 pb-24 lg:grid-cols-[1.2fr_1fr] lg:pb-0">
       <div className="flex flex-col gap-5">
-        <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
+        <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-semibold">Photos</h2>
-            <span className="text-xs text-muted">{f.images.length}/8 · first photo is the cover</span>
+            <h2 className="font-display text-lg font-bold">Photos</h2>
+            <span className="text-[13px] text-fg2">{f.images.length}/8, first photo is the cover</span>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {f.images.map((u, i) => (
@@ -178,9 +180,9 @@ export function ProductForm({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={u} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
                 {i === 0 ? (
-                  <span className="absolute left-1.5 top-1.5 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold">Cover</span>
+                  <span className="absolute left-1.5 top-1.5 rounded-full bg-gold px-2 py-0.5 text-xs font-bold">Cover</span>
                 ) : (
-                  <button type="button" onClick={() => makeCover(u)} className="glass absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold">
+                  <button type="button" onClick={() => makeCover(u)} className="glass absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-xs font-semibold">
                     Make cover
                   </button>
                 )}
@@ -190,13 +192,13 @@ export function ProductForm({
               </div>
             ))}
             {Array.from({ length: uploading }).map((_, i) => (
-              <div key={`up${i}`} className="flex aspect-square animate-pulse items-center justify-center rounded-2xl bg-surface-2 text-xs text-muted">Uploading…</div>
+              <div key={`up${i}`} className="flex aspect-square animate-pulse items-center justify-center rounded-2xl bg-surface-2 text-[13px] text-fg2">Uploading…</div>
             ))}
             {f.images.length + uploading < 8 && (
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="tap flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line text-xs font-semibold text-muted"
+                className="tap flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line text-[13px] font-semibold text-fg2"
               >
                 <IconCamera />
                 Add photo
@@ -204,13 +206,13 @@ export function ProductForm({
             )}
           </div>
           {!f.images.length && f.stockPhoto && (
-            <p className="text-xs text-muted">Customers currently see a sample picture. Add your own photos of the real product.</p>
+            <p className="text-[13px] text-fg2">Customers see a drawing until you add your own photos.</p>
           )}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => upload(e.target.files)} />
         </section>
 
-        <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
-          <h2 className="font-display text-lg font-semibold">Details</h2>
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
+          <h2 className="font-display text-lg font-bold">Details</h2>
           <label className={label}>
             Product name
             <input className={field} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. 4K front & rear dash cam with Wi-Fi" maxLength={120} />
@@ -246,8 +248,8 @@ export function ProductForm({
       </div>
 
       <div className="flex flex-col gap-5">
-        <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
-          <h2 className="font-display text-lg font-semibold">Price & stock</h2>
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
+          <h2 className="font-display text-lg font-bold">Price & stock</h2>
           <div className="grid grid-cols-2 gap-3">
             <label className={label}>
               Price (AED)
@@ -266,20 +268,24 @@ export function ProductForm({
               <input className={field} inputMode="decimal" value={f.install} onChange={(e) => set("install", e.target.value.replace(/[^\d.]/g, ""))} placeholder="no fitting" />
             </label>
           </div>
-          <p className="text-xs text-muted">Prices include 5% VAT.</p>
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-4 py-3 text-[15px]">
+            <span className="text-fg2">You receive, after {commission}%</span>
+            <b className="text-lg tabular-nums">{formatAed(Math.round((Number(f.price) || 0) * (100 - commission)) / 100)}</b>
+          </div>
+          <p className="text-[13px] text-fg2">Prices include 5% VAT.</p>
         </section>
 
-        <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
           <div className="flex flex-col">
-            <h2 className="font-display text-lg font-semibold">Which cars does it fit?</h2>
-            <span className="text-xs text-muted">Customers only see “Fits your car” after Souq Auto checks it.</span>
+            <h2 className="font-display text-lg font-bold">Which cars does it fit?</h2>
+            <span className="text-[13px] text-fg2">Customers only see “Fits your car” after Souq Auto checks it.</span>
           </div>
           <label className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3">
             <span className="flex flex-col">
               <span className="text-sm font-semibold">Fits all cars</span>
-              <span className="text-xs text-muted">Cleaners, phone holders, chargers…</span>
+              <span className="text-[13px] text-fg2">Cleaners, phone holders, chargers…</span>
             </span>
-            <input type="checkbox" checked={f.universal} onChange={(e) => set("universal", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold)]" />
+            <input type="checkbox" checked={f.universal} onChange={(e) => set("universal", e.target.checked)} className="h-6 w-6 accent-[var(--c-gold-text)]" />
           </label>
 
           {!f.universal && (
@@ -290,9 +296,9 @@ export function ProductForm({
                     <li key={g.modelId} className="flex items-center gap-2 rounded-2xl border border-line px-3 py-2.5">
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-sm font-semibold">{g.name}</span>
-                        <span className="text-xs text-muted">{g.years}{g.verified ? " · checked ✓" : " · waiting for check"}</span>
+                        <span className="text-[13px] text-fg2">{g.years}{g.verified ? ", checked ✓" : ", waiting for check"}</span>
                       </span>
-                      <button type="button" aria-label={`Remove ${g.name}`} onClick={() => removeFit(g.modelId)} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line">
+                      <button type="button" aria-label={`Remove ${g.name}`} onClick={() => removeFit(g.modelId)} className="tap flex h-11 w-11 items-center justify-center rounded-xl border border-ctl">
                         <IconX size={14} />
                       </button>
                     </li>
@@ -317,7 +323,7 @@ export function ProductForm({
                   {modelYears.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               </div>
-              <button type="button" disabled={!model} onClick={addFit} className="tap h-11 rounded-full border border-gold/50 text-sm font-semibold text-gold-text disabled:opacity-40">
+              <button type="button" disabled={!model} onClick={addFit} className="tap h-11 rounded-xl border border-ctl text-[15px] font-semibold text-gold-text disabled:opacity-40">
                 + Add this car
               </button>
             </>
@@ -325,7 +331,7 @@ export function ProductForm({
         </section>
 
         {f.id && (
-          <section className="rounded-[22px] border border-line bg-surface p-5">
+          <section className="rounded-2xl bg-surface p-5">
             {confirmDelete ? (
               <div className="flex flex-col gap-2">
                 <span className="text-sm">Delete this product and its photos? This can&apos;t be undone.</span>
@@ -334,38 +340,38 @@ export function ProductForm({
                     type="button"
                     disabled={pending}
                     onClick={() => start(async () => { const r = await deleteProduct(f.id!); if (r?.error) { setError(r.error); setConfirmDelete(false); } })}
-                    className="tap h-10 flex-1 rounded-full bg-bad text-sm font-bold text-white"
+                    className="tap h-11 flex-1 rounded-xl bg-bad text-[15px] font-bold text-ground"
                   >
                     Delete
                   </button>
-                  <button type="button" onClick={() => setConfirmDelete(false)} className="tap h-10 flex-1 rounded-full border border-line text-sm font-semibold">Keep</button>
+                  <button type="button" onClick={() => setConfirmDelete(false)} className="tap h-11 flex-1 rounded-xl border border-ctl text-[15px] font-semibold">Keep</button>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => setConfirmDelete(true)} className="tap text-sm font-semibold text-bad">Delete product</button>
+              <button type="button" onClick={() => setConfirmDelete(true)} className="tap text-[15px] font-semibold text-bad">Delete product</button>
             )}
           </section>
         )}
       </div>
 
       {/* save bar: fixed above the tab bar on phones, in the flow on computers */}
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 border-t border-line bg-[var(--c-bar)] px-5 py-3 backdrop-blur-xl md:bottom-0 md:left-64 lg:static lg:col-span-2 lg:rounded-[22px] lg:border">
+      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 border-t border-line bg-[var(--c-bar)] px-5 py-3 md:bottom-0 md:left-64 lg:static lg:col-span-2 lg:rounded-2xl lg:border">
         <div className="mx-auto flex max-w-5xl flex-col gap-2">
           {(error || notice) && (
             <p role={error ? "alert" : "status"} className={`text-sm ${error ? "text-bad" : "text-ok"}`}>{error ?? notice}</p>
           )}
           <div className="flex gap-2">
             {isLive ? (
-              <button type="button" disabled={pending || uploading > 0} onClick={() => submit("review")} className="tap h-12 flex-1 rounded-full bg-gold font-bold disabled:opacity-60">
+              <button type="button" disabled={pending || uploading > 0} onClick={() => submit("review")} className="tap h-12 flex-1 rounded-xl bg-gold font-bold disabled:opacity-60">
                 {pending ? "Saving…" : "Save changes"}
               </button>
             ) : (
               <>
-                <button type="button" disabled={pending || uploading > 0} onClick={() => submit("draft")} className="tap h-12 rounded-full border border-line px-5 font-semibold disabled:opacity-60">
+                <button type="button" disabled={pending || uploading > 0} onClick={() => submit("draft")} className="tap h-12 rounded-xl border border-ctl px-5 font-semibold disabled:opacity-60">
                   Save draft
                 </button>
-                <button type="button" disabled={pending || uploading > 0} onClick={() => submit("review")} className="tap h-12 flex-1 rounded-full bg-gold font-bold disabled:opacity-60">
-                  {pending ? "Saving…" : f.status === "pending_review" ? "Save & keep in review" : "Send for review"}
+                <button type="button" disabled={pending || uploading > 0} onClick={() => submit("review")} className="tap h-12 flex-1 rounded-xl bg-gold font-bold disabled:opacity-60">
+                  {pending ? "Saving…" : f.status === "pending_review" ? "Save" : "Send for approval"}
                 </button>
               </>
             )}

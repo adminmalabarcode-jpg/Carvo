@@ -15,10 +15,9 @@ export default async function SellerImport() {
   }
   return (
     <main className="page flex flex-col gap-5">
-      <PageHead back="/seller/products" title="Import products" sub="Bring your whole stock list in from Excel or CSV" />
+      <PageHead back="/seller/products" title="Import from Excel" sub="Bring your whole stock list in from Excel or CSV" />
       <ImportProducts
         shopId={shop.id}
-        shopName={shop.name}
         categories={cats.map((c) => ({ slug: c.slug, name: c.name }))}
         existingSkus={skus}
         admin={false}

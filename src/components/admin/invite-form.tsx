@@ -10,13 +10,13 @@ export function InviteForm({ id, phone }: { id: string; phone: string }) {
   const [pending, start] = useTransition();
   return (
     <form onSubmit={(e) => { e.preventDefault(); start(async () => setMsg(await setInvitePhone(id, v))); }} className="flex flex-col gap-1.5">
-      <span className="text-muted">No login linked yet. Owner mobile:</span>
+      <span className="text-fg2">No login linked yet. Owner mobile:</span>
       <span className="flex gap-2">
         <input value={v} onChange={(e) => setV(e.target.value)} inputMode="tel" placeholder="050 123 4567" aria-label="Owner mobile"
-          className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface-2 px-2.5 outline-none focus:border-gold" />
-        <button disabled={pending} className="tap h-9 rounded-full bg-gold px-3.5 text-[13px] font-bold disabled:opacity-60">Save</button>
+          className="h-9 min-w-0 flex-1 rounded-lg border border-ctl bg-ground px-2.5 outline-none focus:border-gold-text" />
+        <button disabled={pending} className="tap h-11 rounded-xl bg-gold px-3.5 text-[15px] font-bold disabled:opacity-60">Save</button>
       </span>
-      {msg && <span className={`text-xs ${msg.error ? "text-bad" : "text-ok"}`}>{msg.error ?? msg.ok}</span>}
+      {msg && <span className={`text-[13px] ${msg.error ? "text-bad" : "text-ok"}`}>{msg.error ?? msg.ok}</span>}
     </form>
   );
 }

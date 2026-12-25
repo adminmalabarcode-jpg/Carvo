@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { setShipmentStatus } from "@/app/seller/actions";
+import { btn } from "@/components/seller/bits";
 
 type Step = { to: string; label: string };
 
-/** The buttons that move an order to its next step. Cancelling asks first. */
+/** The buttons that move an order to its next step. Rejecting or cancelling asks first, because the customer is told. */
 export function ShipmentActions({ id, next, alt, askCourier }: { id: string; next?: Step; alt?: Step; askCourier?: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -22,43 +23,28 @@ export function ShipmentActions({ id, next, alt, askCourier }: { id: string; nex
     });
 
   return (
-    <div className="flex flex-col gap-2">
-      {askCourier && next && (
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Courier (optional)</span>
-          <input
-            value={courier}
-            onChange={(e) => setCourier(e.target.value)}
-            placeholder="Aramex, own driver…"
-            className="h-11 rounded-xl border border-line bg-surface-2 px-3 outline-none focus:border-gold"
-          />
-        </label>
-      )}
+    <div className="flex flex-col gap-2.5">
       {confirming && alt ? (
-        <div className="flex flex-col gap-2 rounded-2xl border border-bad/30 bg-bad/10 p-3">
-          <span className="text-sm">{alt.label} this order? The customer will see this on their order page.</span>
-          <div className="flex gap-2">
-            <button disabled={pending} onClick={() => go(alt.to)} className="tap h-10 flex-1 rounded-full bg-bad text-sm font-bold text-white disabled:opacity-60">
-              Yes, {alt.label.toLowerCase()}
-            </button>
-            <button disabled={pending} onClick={() => setConfirming(false)} className="tap h-10 flex-1 rounded-full border border-line text-sm font-semibold">
-              Keep order
-            </button>
+        <>
+          <p className="text-[15px]">{alt.label === "Returned" ? "Mark this order as returned?" : `${alt.label} this order?`} The customer will see it.</p>
+          <div className="flex gap-2.5">
+            <button disabled={pending} onClick={() => go(alt.to)} className="tap min-h-12 flex-1 rounded-xl bg-bad px-3 text-[15px] font-bold text-ground disabled:opacity-60">{pending ? "Saving…" : alt.label === "Returned" ? "Yes, returned" : `${alt.label} order`}</button>
+            <button disabled={pending} onClick={() => setConfirming(false)} className={`${btn.line} flex-1`}>Keep it</button>
           </div>
-        </div>
+        </>
       ) : (
-        <div className="flex gap-2">
-          {next && (
-            <button disabled={pending} onClick={() => go(next.to)} className="tap h-11 flex-1 rounded-full bg-gold text-sm font-bold disabled:opacity-60">
-              {pending ? "Saving…" : next.label}
-            </button>
+        <>
+          {askCourier && next && (
+            <label className="flex flex-col gap-1.5 text-sm font-bold">
+              <span>Courier <span className="font-normal text-fg2">optional</span></span>
+              <input value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="Aramex or your own driver" className="h-12 rounded-xl border border-ctl bg-ground px-3.5 font-medium outline-none placeholder:text-muted focus:border-gold-text" />
+            </label>
           )}
-          {alt && (
-            <button disabled={pending} onClick={() => setConfirming(true)} className="tap h-11 rounded-full border border-line px-4 text-sm font-semibold text-muted">
-              {alt.label}
-            </button>
-          )}
-        </div>
+          <div className="flex gap-2.5">
+            {next && <button disabled={pending} onClick={() => go(next.to)} className={`${btn.gold} flex-[1.6]`}>{pending ? "Saving…" : next.label}</button>}
+            {alt && <button disabled={pending} onClick={() => setConfirming(true)} className={`${btn.line} flex-1`}>{alt.label}</button>}
+          </div>
+        </>
       )}
       {error && <p role="alert" className="text-sm text-bad">{error}</p>}
     </div>
