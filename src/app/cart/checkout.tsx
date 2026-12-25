@@ -9,7 +9,7 @@ import { IconMinus, IconPlus, IconStore, IconTruck, IconWrench } from "@/compone
 import { BackLink, BottomNav, SiteFooter, SiteHeader } from "@/components/ui";
 import { BTN, WRAP } from "@/lib/ui";
 import { formatAed } from "@/lib/format";
-import { DELIVERY, EMIRATES, vatIncluded, type Address, type DeliveryOption, type PaymentOption } from "@/lib/orders";
+import { CONTACT, DELIVERY, EMIRATES, vatIncluded, type Address, type DeliveryOption, type PaymentOption } from "@/lib/orders";
 import { browserClient } from "@/lib/supabase/browser";
 import type { Product, Seller } from "@/lib/types";
 
@@ -28,7 +28,7 @@ function Pick({ name, on, pick, children, right }: { name: string; on: boolean; 
   );
 }
 
-export function Checkout({ products, sellers, loggedIn, userPhone, addresses, car }: Props) {
+export function Checkout({ products, sellers, loggedIn, userPhone, addresses: saved, car }: Props) {
   const router = useRouter();
   const { lines, add, setQty, toggleInstall, clear, ready } = useCart();
   const [removed, setRemoved] = useState<{ id: string; name: string; qty: number; install: boolean } | null>(null);
@@ -36,7 +36,9 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses, ca
   const [payment, setPayment] = useState<PaymentOption>("cod");
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const addresses = saved.filter((a) => a.label !== CONTACT);
   const [addressId, setAddressId] = useState(addresses[0]?.id ?? "");
+  const [phone, setPhone] = useState(userPhone ? `+${userPhone.replace(/\D/g, "")}` : "");
   const [newAddr, setNewAddr] = useState({ emirate: "Sharjah", area: "", line: "" });
 
   const rows = lines
@@ -84,6 +86,28 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses, ca
         return setError(error.message);
       }
       address = data.id;
+    }
+    if (!needsAddress) {
+      // the shop calls to agree a time, so the order carries the number the customer chose
+      const digits = phone.replace(/\D/g, "");
+      if (digits.length < 9 || digits.length > 15) {
+        setPlacing(false);
+        return setError("Type the number the shop should call, like 050 123 4567.");
+      }
+      address = saved.find((a) => a.label === CONTACT && a.phone.replace(/\D/g, "") === digits)?.id ?? null;
+      if (!address) {
+        const { data: u } = await sb.auth.getUser();
+        const { data, error } = await sb
+          .from("addresses")
+          .insert({ user_id: u.user!.id, label: CONTACT, emirate: groups[0]?.seller?.emirate ?? "Sharjah", area: "At the shop", line: "No delivery", phone: phone.trim() })
+          .select("id")
+          .single();
+        if (error) {
+          setPlacing(false);
+          return setError(error.message);
+        }
+        address = data.id;
+      }
     }
     const { data: orderId, error } = await sb.rpc("place_order", {
       p_items: rows.map(({ line }) => ({ product_id: line.productId, qty: line.qty, install: line.install })),
@@ -167,6 +191,15 @@ export function Checkout({ products, sellers, loggedIn, userPhone, addresses, ca
                 <Pick name="when" on={delivery === "pickup"} pick={() => setDelivery("pickup")} right="Free">I pick it up at the shop</Pick>
               </div>
             </fieldset>
+          )}
+          {!needsAddress && loggedIn && (
+            <section className={card}>
+              <label className="flex flex-col gap-1.5 font-bold">
+                {allFitted ? "Which number should the shop call?" : "Your number, for the shop"}
+                <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050 123 4567" className={input} />
+              </label>
+              <p className="mt-1.5 text-sm text-fg2">{allFitted ? "They call to agree a day and time." : "So the shop can reach you about this order."}</p>
+            </section>
           )}
           {needsAddress && loggedIn && (
             <fieldset className={card}>

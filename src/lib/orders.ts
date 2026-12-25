@@ -34,5 +34,7 @@ export function vatIncluded(total: number) {
   return Math.round((total - total / 1.05) * 100) / 100;
 }
 
+/** Label of the saved row that only holds a number, for orders the customer collects or has fitted at the shop. */
+export const CONTACT = "Number for the shop";
 export type Address = { id: string; label: string; emirate: string; area: string; line: string; phone: string };
 export const EMIRATES = ["Sharjah", "Dubai", "Ajman", "Abu Dhabi", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"];

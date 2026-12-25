@@ -23,9 +23,7 @@ export default async function SellerOrder(props: PageProps<"/seller/orders/[id]"
   const { data: address } = r.orders?.address_id
     ? await db.from("addresses").select("label, emirate, area, line, phone").eq("id", r.orders.address_id).maybeSingle()
     : { data: null };
-  // no address on pickup and fitting orders, so ask for the number to call
-  const { data: phone } = address ? { data: null } : await db.rpc("shipment_customer_phone", { p_shipment: r.id });
-  const call = address?.phone ?? (typeof phone === "string" && phone ? `+${phone.replace(/^\+/, "")}` : null);
+  const call = address?.phone && address.phone !== "-" ? address.phone : null;
   const items = r.order_items.reduce((a, i) => a + i.unit_price * i.qty, 0);
   const fitting = r.order_items.reduce((a, i) => a + (i.install ? Number(i.install_price) * i.qty : 0), 0);
 
@@ -73,7 +71,7 @@ export default async function SellerOrder(props: PageProps<"/seller/orders/[id]"
           <Card className="flex flex-col gap-2 p-5 text-sm">
             <h2 className="font-display text-lg font-bold">{fit ? "Fitting" : pickup ? "Pickup" : "Deliver to"}</h2>
             {pickup ? (
-              <span className="text-[15px] text-fg2">{fit ? "Call the customer to agree a day and time. They come to your shop." : "The customer collects from your shop. Mark it ready when it\u2019s packed."}</span>
+              <span className="text-[15px] text-fg2">{fit ? (call ? "Call the customer to agree a day and time. They come to your shop." : "The customer comes to your shop. This order has no number; ask Souq Auto support for it.") : "The customer collects from your shop. Mark it ready when it\u2019s packed."}</span>
             ) : address ? (
               <>
                 <span className="font-semibold">{address.label}</span>
